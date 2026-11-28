@@ -46,7 +46,23 @@
           prepend-inner-icon="mdi-phone-outline"
           label="Telefone"
           mask="(##) #####-####"
-        />
+        >
+          <template #append>
+            <v-btn
+              icon
+              variant="flat"
+              color="#25D366"
+              size="small"
+              :href="whatsappLink"
+              target="_blank"
+              rel="noopener noreferrer"
+              :disabled="!whatsappLink"
+              aria-label="Abrir conversa no WhatsApp"
+            >
+              <v-icon color="white">mdi-whatsapp</v-icon>
+            </v-btn>
+          </template>
+        </v-mask-input>
         <v-autocomplete
           v-model="selectedGuardian"
           v-model:search="guardianSearch"
@@ -167,6 +183,14 @@ const guardianSearch = ref(props.nome_responsavel ?? "");
 const foundGuardians = ref<any[]>(selectedGuardian.value ? [selectedGuardian.value] : []);
 const searchingGuardians = ref(false);
 const guardianTouched = ref(false);
+
+const whatsappLink = computed(() => {
+  const digits = form.telefone.replace(/\D/g, "");
+  if (!digits) return undefined;
+  const number = digits.length > 11 && digits.startsWith("55") ? digits : `55${digits}`;
+  return `https://wa.me/${number}`;
+});
+
 let guardianTimeout: ReturnType<typeof setTimeout> | null = null;
 
 const guardianId = (g: any) =>
