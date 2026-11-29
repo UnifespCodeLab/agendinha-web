@@ -1,18 +1,22 @@
 <template>
-  <v-container fluid class="h-100 position-fixed">
-    <v-app-bar>
+  <v-container :class="{'position-fixed' : !mdAndUp }">
+    <v-app-bar flat border="b">
       <template #prepend>
         <v-app-bar-title class="font-weight-bold ml-2"
           >Gerenciar Agendamentos</v-app-bar-title
         >
       </template>
     </v-app-bar>
-    <div class="mt-16 pt-2 w-100 mx-auto px-4">
-      <v-tabs v-model="tab" grow color="primary">
-        <v-tab value="novo" color="black">
+    <v-main class="page-main">
+      <v-tabs 
+        v-model="tab" 
+        :grow="!mdAndUp"
+        :align-tabs="mdAndUp ? 'start' : undefined"
+        color="primary">
+        <v-tab class="w-1/3" value="novo" color="black">
           <p class="font-weight-bold">Novo Agendamento</p>
         </v-tab>
-        <v-tab value="calendario" color="black">
+        <v-tab class="w-1/3" value="calendario" color="black">
           <p class="font-weight-bold">Calendário</p>
         </v-tab>
       </v-tabs>
@@ -114,16 +118,16 @@
                 />
               </v-col>
             </v-row>
-            <v-btn
-              class="w-100 mt-2"
-              color="primary"
-              :loading="salvando"
-              type="submit"
-            >
-              {{
-                editingAppointmentId ? "Salvar edição" : "Confirmar agendamento"
-              }}
-            </v-btn>
+            <div class="d-flex justify-center mt-2">
+              <v-btn
+                class="submit-btn"
+                color="primary"
+                :loading="salvando"
+                type="submit"
+              >
+                {{ editingAppointmentId ? "Salvar edição" : "Confirmar agendamento" }}
+              </v-btn>
+            </div>
           </v-form>
         </v-tabs-window-item>
         <!-- CALENDÁRIO -->
@@ -198,60 +202,60 @@
           </div>
         </v-tabs-window-item>
       </v-tabs-window>
-    </div>
-    <div v-if="showExamDetails && selectedExam">
-      <AppointmentCard
-        :id_agendamento="selectedExam.id_agendamento"
-        :titulo="selectedExam.titulo"
-        :descricao="selectedExam.descricao"
-        :medico="selectedExam.medico"
-        :data="selectedExam.data"
-        :local="selectedExam.local"
-        :id_paciente="(selectedExam as any).id_paciente"
-        :nome_paciente="selectedExam.nome_paciente"
-        :lembrete_enviado="selectedExam.lembrete_enviado"
-        :show="showExamDetails"
-        :modo_google="false"
-        :modo_admin="true"
-        @close="showExamDetails = false"
-        @delete="openDeleteDialog"
-        @edit="handleEditAppointment"
-      />
-    </div>
-    <!-- Delete Confirmation Dialog -->
-    <v-dialog v-model="showDeleteDialog" max-width="400">
-      <v-card class="rounded-xl pa-2">
-        <v-card-title
-          class="text-h6 font-weight-bold d-flex align-center text-error"
-        >
-          <v-icon color="error" class="mr-2">mdi-alert-circle</v-icon>
-          Apagar Agendamento
-        </v-card-title>
-        <v-card-text class="pt-2 text-body-1">
-          Tem certeza que deseja apagar este agendamento? Esta ação
-          <strong>não</strong> pode ser desfeita.
-        </v-card-text>
-        <v-card-actions class="d-flex ga-2 mt-2 px-4 pb-4">
-          <v-btn
-            variant="tonal"
-            class="flex-grow-1 rounded-lg font-weight-bold"
-            height="44"
-            @click="showDeleteDialog = false"
+      <div v-if="showExamDetails && selectedExam">
+        <AppointmentCard
+          :id_agendamento="selectedExam.id_agendamento"
+          :titulo="selectedExam.titulo"
+          :descricao="selectedExam.descricao"
+          :medico="selectedExam.medico"
+          :data="selectedExam.data"
+          :local="selectedExam.local"
+          :id_paciente="(selectedExam as any).id_paciente"
+          :nome_paciente="selectedExam.nome_paciente"
+          :lembrete_enviado="selectedExam.lembrete_enviado"
+          :show="showExamDetails"
+          :modo_google="false"
+          :modo_admin="true"
+          @close="showExamDetails = false"
+          @delete="openDeleteDialog"
+          @edit="handleEditAppointment"
+        />
+      </div>
+      <!-- Delete Confirmation Dialog -->
+      <v-dialog v-model="showDeleteDialog" max-width="400">
+        <v-card class="rounded-xl pa-2">
+          <v-card-title
+            class="text-h6 font-weight-bold d-flex align-center text-error"
           >
-            Cancelar
-          </v-btn>
-          <v-btn
-            color="error"
-            variant="flat"
-            class="flex-grow-1 rounded-lg font-weight-bold"
-            height="44"
-            @click="confirmDeleteAppointment"
-          >
-            Apagar
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+            <v-icon color="error" class="mr-2">mdi-alert-circle</v-icon>
+            Apagar Agendamento
+          </v-card-title>
+          <v-card-text class="pt-2 text-body-1">
+            Tem certeza que deseja apagar este agendamento? Esta ação
+            <strong>não</strong> pode ser desfeita.
+          </v-card-text>
+          <v-card-actions class="d-flex ga-2 mt-2 px-4 pb-4">
+            <v-btn
+              variant="tonal"
+              class="flex-grow-1 rounded-lg font-weight-bold"
+              height="44"
+              @click="showDeleteDialog = false"
+            >
+              Cancelar
+            </v-btn>
+            <v-btn
+              color="error"
+              variant="flat"
+              class="flex-grow-1 rounded-lg font-weight-bold"
+              height="44"
+              @click="confirmDeleteAppointment"
+            >
+              Apagar
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+    </v-main>
   </v-container>
 </template>
 
@@ -264,6 +268,9 @@ import {
   formatDateToAPI,
   formatDatetimeLocal,
 } from "~/utils/date";
+import { useDisplay } from "vuetify";
+
+const { mdAndUp } = useDisplay();
 
 definePageMeta({ showHeader: true, requiresRole: "ROLE_ADMIN" });
 
@@ -555,8 +562,20 @@ onMounted(() => {
   overflow-y: auto;
   max-height: 400px;
 }
+
 .calendar {
   background-color: #ecedf4;
   border-radius: 30px;
+}
+
+.submit-btn {
+  width: 100%;
+}
+
+@media (min-width: 960px) {
+  .submit-btn {
+    width: auto;
+    min-width: 260px;
+  }
 }
 </style>

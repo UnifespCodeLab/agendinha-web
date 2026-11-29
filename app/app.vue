@@ -4,8 +4,8 @@
   <v-progress-circular v-if="loader.isLoading" class="loading" indeterminate />
   <v-app>
     <NuxtPage :class="{ 'overlay-loading': loader.isLoading }" />
+    <the-header v-if="$route.meta.showHeader" />
   </v-app>
-  <the-header v-if="$route.meta.showHeader" />
 </template>
 
 <script setup lang="ts">
