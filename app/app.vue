@@ -2,9 +2,18 @@
   <VitePwaManifest />
   <NuxtLoadingIndicator />
   <v-progress-circular v-if="loader.isLoading" class="loading" indeterminate />
-  <v-app>
-    <NuxtPage :class="{ 'overlay-loading': loader.isLoading }" />
-    <the-header v-if="$route.meta.showHeader" />
+  <v-app :class="{ 'overlay-loading': loader.isLoading }">
+    <ClientOnly>
+      <v-app-bar flat border="b" v-if="$route.meta.namepage">
+        <template #prepend>
+          <v-app-bar-title class="font-weight-bold ml-2">{{ $route.meta.namepage }}</v-app-bar-title>
+        </template>
+      </v-app-bar>
+    </ClientOnly>
+    <NuxtPage />
+    <ClientOnly>
+      <the-header v-if="$route.meta.showHeader" />
+    </ClientOnly>
   </v-app>
 </template>
 

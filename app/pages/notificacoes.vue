@@ -1,12 +1,5 @@
 <template>
   <v-container class="pa-0 h-100 position-fixed">
-    <v-app-bar>
-      <template #prepend>
-        <v-app-bar-title class="font-weight-bold ml-2">
-          Notificações
-        </v-app-bar-title>
-      </template>
-    </v-app-bar>
     <v-main class="d-flex flex-column ga-4 mx-3 mt-3">
       <section
         v-if="readNotifications.length > 0 || notReadNotifications.length > 0"
@@ -60,7 +53,7 @@ import { useAuthStore } from "~/stores/auth";
 export default defineComponent({
   name: "Notifications",
   setup() {
-    definePageMeta({ requiresRole: "ROLE_USER", showHeader: true });
+    definePageMeta({ namepage: "Notificações", requiresRole: "ROLE_USER", showHeader: true });
   },
   data() {
     return {

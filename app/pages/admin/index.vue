@@ -1,45 +1,38 @@
 <template>
-  <div class="w-100" :class="{'position-fixed' : !mdAndUp }">
-    <v-app-bar flat border="b">
-      <template #prepend>
-        <v-app-bar-title class="font-weight-bold ml-2"> Menu </v-app-bar-title>
-      </template>
-    </v-app-bar>
-    <v-main class="menu-page">
-      <v-container class="menu-container">
-        <client-only>
-          <div class="text-center">
-            <v-avatar size="72" color="#BCD4FF">
-              <v-icon size="40" color="#0C3784">mdi-account-cog-outline</v-icon>
-            </v-avatar>
-            <h3 class="welcome-title mt-4">
-              Bem-vindo(a) de volta, {{ auth.user.nome }}
-            </h3>
-          </div>
-        </client-only>
-        <section class="menu-actions">
-          <v-btn
-            class="w-100"
-            color="#F8F8F8"
-            size="large"
-            text="Desconectar"
-            prepend-icon="mdi-exit-to-app"
-            to="/login"
-            @click="logUserOut"
-          />
-          <p class="text-primary text-center cursor-pointer" @click="requestDelete">
-            Excluir Conta
-          </p>
-        </section>
-      </v-container>
-      <delete-account
-        v-if="showDelete"
-        :show="showDelete"
-        :user-id="user.id_usuario"
-        @close="requestDelete"
-      />
-    </v-main>
-  </div>
+  <v-main class="menu-page" :class="{'position-fixed' : !mdAndUp }">
+    <v-container class="menu-container">
+      <client-only>
+        <div class="text-center">
+          <v-avatar size="72" color="#BCD4FF">
+            <v-icon size="40" color="#0C3784">mdi-account-cog-outline</v-icon>
+          </v-avatar>
+          <h3 class="welcome-title mt-4">
+            Bem-vindo(a) de volta, {{ auth.user.nome }}
+          </h3>
+        </div>
+      </client-only>
+      <section class="menu-actions">
+        <v-btn
+          class="w-100"
+          color="#F8F8F8"
+          size="large"
+          text="Desconectar"
+          prepend-icon="mdi-exit-to-app"
+          to="/login"
+          @click="logUserOut"
+        />
+        <p class="text-primary text-center cursor-pointer" @click="requestDelete">
+          Excluir Conta
+        </p>
+      </section>
+    </v-container>
+    <delete-account
+      v-if="showDelete"
+      :show="showDelete"
+      :user-id="user.id_usuario"
+      @close="requestDelete"
+    />
+  </v-main>
 </template>
 
 <script setup lang="ts">
@@ -54,6 +47,7 @@ const showDelete = ref(false);
 definePageMeta({
   showHeader: true,
   requiresRole: "ROLE_ADMIN",
+  namepage: 'Menu'
 });
 
 function logUserOut(): void {

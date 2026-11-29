@@ -1,115 +1,106 @@
 <template>
-  <div :class="{'position-fixed' : !mdAndUp }">
-    <v-app-bar flat border="b">
-      <template #prepend>
-        <v-app-bar-title class="font-weight-bold ml-2">
-          Gerenciar Notificações
-        </v-app-bar-title>
-      </template>
-    </v-app-bar>
-    <v-main class="page-main">
-      <v-container class="page-container">
-        <v-form
-          ref="formRef"
-          class="pt-2 pb-4"
-          @submit.prevent="salvarNotificacao"
-        >
-          <v-row dense>
-            <v-col cols="12">
-              <v-switch
-                v-model="form.broadcast"
-                label="Enviar para todos os pacientes"
-                class="ma-0 pa-0"
-                inset
-                density="compact"
-                hide-details
-              />
-            </v-col>
-            <v-col cols="12">
-              <v-autocomplete
-                v-if="!form.broadcast"
-                v-model="form.paciente"
-                v-model:search="pesquisaPaciente"
-                :items="pacientesEncontrados"
-                :loading="buscandoPacientes"
-                item-title="nome"
-                return-object
-                prepend-inner-icon="mdi-account-search"
-                label="Paciente"
-                placeholder="Buscar por nome..."
-                variant="outlined"
-                rounded="lg"
-                :hide-no-data="!pesquisaPaciente || pesquisaPaciente.length < 2"
-                clearable
-                :rules="[(v) => !!v || 'O paciente é obrigatório']"
-              >
-                <template #no-data>
-                  <v-list-item>
-                    <v-list-item-title
-                      v-if="buscandoPacientes"
-                      class="d-flex align-center"
-                    >
-                      <v-progress-circular
-                        indeterminate
-                        size="20"
-                        width="2"
-                        color="primary"
-                        class="mr-2"
-                      />
-                      Buscando pacientes...
-                    </v-list-item-title>
-                    <v-list-item-title v-else>
-                      Nenhum paciente encontrado.
-                    </v-list-item-title>
-                  </v-list-item>
-                </template>
-                <template #item="{ props, item }">
-                  <v-list-item v-bind="props" :subtitle="item.raw.email" />
-                </template>
-              </v-autocomplete>
-            </v-col>
-            <v-col cols="12">
-              <v-text-field
-                v-model="form.titulo"
-                prepend-inner-icon="mdi-format-title"
-                label="Título"
-                :rules="[(v) => !!v?.trim() || 'O título é obrigatório']"
-              />
-            </v-col>
-            <v-col cols="12">
-              <v-textarea
-                v-model="form.descricao"
-                prepend-inner-icon="mdi-text-box-outline"
-                label="Descrição"
-                variant="outlined"
-                rounded="lg"
-                rows="3"
-                auto-grow
-                :rules="[(v) => !!v?.trim() || 'A descrição é obrigatória']"
-              />
-            </v-col>
-          </v-row>
-          <div class="d-flex justify-center mt-2">
-            <v-btn
-              class="submit-btn"
-              color="primary"
-              :loading="salvando"
-              type="submit"
+  <v-main :class="{'position-fixed' : !mdAndUp }" class="page-main">
+    <v-container class="page-container">
+      <v-form
+        ref="formRef"
+        class="pt-2 pb-4"
+        @submit.prevent="salvarNotificacao"
+      >
+        <v-row dense>
+          <v-col cols="12">
+            <v-switch
+              v-model="form.broadcast"
+              label="Enviar para todos os pacientes"
+              class="ma-0 pa-0"
+              inset
+              density="compact"
+              hide-details
+            />
+          </v-col>
+          <v-col cols="12">
+            <v-autocomplete
+              v-if="!form.broadcast"
+              v-model="form.paciente"
+              v-model:search="pesquisaPaciente"
+              :items="pacientesEncontrados"
+              :loading="buscandoPacientes"
+              item-title="nome"
+              return-object
+              prepend-inner-icon="mdi-account-search"
+              label="Paciente"
+              placeholder="Buscar por nome..."
+              variant="outlined"
+              rounded="lg"
+              :hide-no-data="!pesquisaPaciente || pesquisaPaciente.length < 2"
+              clearable
+              :rules="[(v) => !!v || 'O paciente é obrigatório']"
             >
-              Cadastrar notificação
-            </v-btn>
-          </div>
-        </v-form>
-      </v-container>
-    </v-main>
-  </div>
+              <template #no-data>
+                <v-list-item>
+                  <v-list-item-title
+                    v-if="buscandoPacientes"
+                    class="d-flex align-center"
+                  >
+                    <v-progress-circular
+                      indeterminate
+                      size="20"
+                      width="2"
+                      color="primary"
+                      class="mr-2"
+                    />
+                    Buscando pacientes...
+                  </v-list-item-title>
+                  <v-list-item-title v-else>
+                    Nenhum paciente encontrado.
+                  </v-list-item-title>
+                </v-list-item>
+              </template>
+              <template #item="{ props, item }">
+                <v-list-item v-bind="props" :subtitle="item.raw.email" />
+              </template>
+            </v-autocomplete>
+          </v-col>
+          <v-col cols="12">
+            <v-text-field
+              v-model="form.titulo"
+              prepend-inner-icon="mdi-format-title"
+              label="Título"
+              :rules="[(v) => !!v?.trim() || 'O título é obrigatório']"
+            />
+          </v-col>
+          <v-col cols="12">
+            <v-textarea
+              v-model="form.descricao"
+              prepend-inner-icon="mdi-text-box-outline"
+              label="Descrição"
+              variant="outlined"
+              rounded="lg"
+              rows="3"
+              auto-grow
+              :rules="[(v) => !!v?.trim() || 'A descrição é obrigatória']"
+            />
+          </v-col>
+        </v-row>
+        <div class="d-flex justify-center mt-2">
+          <v-btn
+            class="submit-btn"
+            color="primary"
+            :loading="salvando"
+            type="submit"
+          >
+            Cadastrar notificação
+          </v-btn>
+        </div>
+      </v-form>
+    </v-container>
+  </v-main>
 </template>
 
 <script setup lang="ts">
 import type NotificationRegister from "~/types/notificationRegister";
 import { useDisplay } from "vuetify";
 
-definePageMeta({ showHeader: true, requiresRole: "ROLE_ADMIN" });
+definePageMeta({ namepage: "Gerenciar Notificações", showHeader: true, requiresRole: "ROLE_ADMIN" });
 
 const { mdAndUp } = useDisplay();
 const { $api, $toast } = useNuxtApp();

@@ -1,12 +1,5 @@
 <template>
   <v-container class="h-100 position-fixed">
-    <v-app-bar>
-      <template #prepend>
-        <v-app-bar-title class="font-weight-bold ml-2">
-          Perfil
-        </v-app-bar-title>
-      </template>
-    </v-app-bar>
     <v-main class="text-center d-flex h-100 justify-space-between flex-column">
       <section class="d-flex flex-column ga-4">
         <client-only>
@@ -59,7 +52,7 @@ import { useAuthStore } from "~/stores/auth";
 import { storeToRefs } from "pinia";
 const config = useRuntimeConfig();
 const showDelete = ref(false);
-definePageMeta({ requiresRole: "ROLE_USER", showHeader: true });
+definePageMeta({ namepage: "Perfil", requiresRole: "ROLE_USER", showHeader: true });
 const auth = useAuthStore();
 const { user } = storeToRefs(auth);
 const profileImageURL: Ref<string | string> = ref("");

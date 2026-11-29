@@ -1,61 +1,62 @@
 <template>
-  <v-navigation-drawer
-    v-if="mdAndUp"
-    permanent
-    width="240"
-    class="side-nav"
-  >
-    <v-list nav density="comfortable" class="px-3">
-      <v-list-item
-        v-for="item in items"
-        :key="item.value"
-        :active="isActive(item.value)"
-        color="primary"
-        rounded="lg"
-        class="mb-1"
-        @click="go(item.value)"
-      >
-        <template #prepend>
-          <v-badge
-            v-if="item.badge && totalNotifications > 0"
-            color="#a30052"
-            :content="totalNotifications > 9 ? '+9' : totalNotifications"
-          >
-            <v-icon :icon="item.icon" />
-          </v-badge>
-          <v-icon v-else :icon="item.icon" />
-        </template>
-        <v-list-item-title>{{ item.label }}</v-list-item-title>
-      </v-list-item>
-    </v-list>
-  </v-navigation-drawer>
-
-  <v-container
-    v-else
-    class="fix-header pa-0 position-fixed bottom-0 left-0 right-0 bg-white d-flex justify-center"
-  >
-    <v-tabs
-      v-model="currentTab"
-      class="header-tabs"
-      grow
-      @update:model-value="go"
+  <div>
+    <v-navigation-drawer
+      v-if="mdAndUp"
+      permanent
+      width="240"
+      class="side-nav"
     >
-      <v-tab v-for="item in items" :key="item.value" :value="item.value">
-        <div class="custom-tab">
-          <v-icon
-            size="24"
-            :icon="item.badge && totalNotifications > 0 ? 'mdi-bell-ring-outline' : item.icon"
-          />
-          <template v-if="item.badge && totalNotifications > 0">
-            <span class="number-indicator">
-              {{ totalNotifications > 9 ? "+9" : totalNotifications }}
-            </span>
+      <v-list nav density="comfortable" class="px-3">
+        <v-list-item
+          v-for="item in items"
+          :key="item.value"
+          :active="isActive(item.value)"
+          color="primary"
+          rounded="lg"
+          class="mb-1"
+          @click="go(item.value)"
+        >
+          <template #prepend>
+            <v-badge
+              v-if="item.badge && totalNotifications > 0"
+              color="#a30052"
+              :content="totalNotifications > 9 ? '+9' : totalNotifications"
+            >
+              <v-icon :icon="item.icon" />
+            </v-badge>
+            <v-icon v-else :icon="item.icon" />
           </template>
-          <p>{{ item.label }}</p>
-        </div>
-      </v-tab>
-    </v-tabs>
-  </v-container>
+          <v-list-item-title>{{ item.label }}</v-list-item-title>
+        </v-list-item>
+      </v-list>
+    </v-navigation-drawer>
+    <v-container
+      v-else
+      class="fix-header pa-0 position-fixed bottom-0 left-0 right-0 bg-white d-flex justify-center"
+    >
+      <v-tabs
+        v-model="currentTab"
+        class="header-tabs"
+        grow
+        @update:model-value="go"
+      >
+        <v-tab v-for="item in items" :key="item.value" :value="item.value">
+          <div class="custom-tab">
+            <v-icon
+              size="24"
+              :icon="item.badge && totalNotifications > 0 ? 'mdi-bell-ring-outline' : item.icon"
+            />
+            <template v-if="item.badge && totalNotifications > 0">
+              <span class="number-indicator">
+                {{ totalNotifications > 9 ? "+9" : totalNotifications }}
+              </span>
+            </template>
+            <p>{{ item.label }}</p>
+          </div>
+        </v-tab>
+      </v-tabs>
+    </v-container>
+  </div>
 </template>
 
 <script setup lang="ts">

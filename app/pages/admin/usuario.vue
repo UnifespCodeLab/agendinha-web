@@ -1,12 +1,5 @@
 <template>
   <v-container class="h-100 position-fixed">
-    <v-app-bar>
-      <template #prepend>
-        <v-app-bar-title class="font-weight-bold ml-2"
-          >Gerenciar Usuários</v-app-bar-title
-        >
-      </template>
-    </v-app-bar>
     <v-main>
       <v-tabs v-model="tab">
         <v-tab class="w-1/3" color="black" value="list">
@@ -172,6 +165,7 @@ const PHONE_BR_REGEX =
 export default defineComponent({
   setup() {
     definePageMeta({
+      namepage: "Gerenciar Usuários",
       showHeader: true,
       requiresRole: "ROLE_ADMIN",
     });
