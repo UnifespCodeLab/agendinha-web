@@ -1,6 +1,10 @@
-self.addEventListener("push", (event) => {
-  const data = event.data.json();
+import { precacheAndRoute } from "workbox-precaching";
 
+// placeholder obrigatório — o vite-pwa injeta a lista de precache aqui
+precacheAndRoute(self.__WB_MANIFEST || []);
+
+self.addEventListener("push", (event) => {
+  const data = event.data?.json() ?? {};
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
@@ -13,5 +17,5 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(clients.openWindow(event.notification.data.url));
+  event.waitUntil(self.clients.openWindow(event.notification.data?.url || "/"));
 });
