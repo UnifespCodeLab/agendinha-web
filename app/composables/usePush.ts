@@ -22,7 +22,7 @@ export function usePushNotifications(id_usuario: number) {
       sub = await withTimeout(
         reg.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: config.public.vapidPublicKey as string,
+          applicationServerKey: urlBase64ToUint8Array(config.public.vapidPublicKey as string),
         }),
         15000,
         "inscrição no serviço de push",
