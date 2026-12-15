@@ -67,13 +67,13 @@ export default defineNuxtConfig({
         },
       ]
     },
-    workbox: {
-      navigateFallback: "/",
+    injectManifest: {
+      globPatterns: ["**/*.{js,css,html,png,svg,ico}"],
     },
     devOptions: {
       enabled: true,
-      type: "module"
-    }
+      type: "module",
+    },
   },
   icon: {
     customCollections: [
