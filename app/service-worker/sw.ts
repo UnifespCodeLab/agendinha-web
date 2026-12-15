@@ -1,6 +1,5 @@
 /// <reference lib="webworker" />
-import { precacheAndRoute, createHandlerBoundToURL } from "workbox-precaching";
-import { NavigationRoute, registerRoute } from "workbox-routing";
+import { precacheAndRoute } from "workbox-precaching";
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -8,13 +7,6 @@ self.skipWaiting();
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 precacheAndRoute(self.__WB_MANIFEST);
-
-// equivalente ao antigo navigateFallback: "/"
-registerRoute(
-  new NavigationRoute(createHandlerBoundToURL("/"), {
-    denylist: [/^\/api\//],
-  }),
-);
 
 self.addEventListener("push", (event) => {
   let data: any = {};
