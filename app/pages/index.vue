@@ -1,5 +1,6 @@
 <template>
   <v-container class="pa-0 h-100 position-fixed">
+    <push-permission-dialog />
     <v-text-field
       v-model="search"
       prepend-inner-icon="mdi-magnify"
@@ -194,9 +195,8 @@ export default defineComponent({
     onVisibilityChange() {
       if (!document.hidden) this.loadAppointments(true);
     },
-
     async loadAppointments(silent = false) {
-      if (this.fetching) return; // evita buscas sobrepostas
+      if (this.fetching) return;
       this.fetching = true;
       const { $api, $toast } = useNuxtApp();
       const token = useCookie("token");
@@ -209,14 +209,13 @@ export default defineComponent({
         });
         const loaded: Appointment[] = response.data ?? [];
 
-        // O que chegou desde a última busca
         const knownIds = new Set(this.allAppointments.map((a) => a.id_agendamento));
         const arrived = this.initialized
           ? loaded.filter((a) => !knownIds.has(a.id_agendamento))
           : [];
 
         this.allAppointments = loaded;
-        this.noAppointments = loaded.length <= 0; // volta a false quando chega o primeiro
+        this.noAppointments = loaded.length <= 0;
         this.attributes = [
           {
             key: "today",
@@ -230,7 +229,6 @@ export default defineComponent({
           })),
         ];
 
-        // Reaplica semana/futuros/dia e o texto da busca que o usuário já digitou
         this.filterAppointmentListByTitle();
         this.initialized = true;
 

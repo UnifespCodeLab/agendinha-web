@@ -9,7 +9,5 @@ export interface User {
   google_conectado: boolean;
   role: string;
   foto_perfil?: string;
-  ativar_notificacoes_consultas: boolean;
-  ativar_notificacoes_agendinha: boolean;
   responsavel?: Guardian;
 }

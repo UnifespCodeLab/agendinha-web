@@ -92,7 +92,6 @@ export default defineNuxtConfig({
       apiBase: process.env.NUXT_PUBLIC_API_BASE || "http://localhost:8080/",
       googleClientId: process.env.NUXT_GOOGLE_CLIENT_ID,
       vapidPublicKey: process.env.NUXT_VAPID_PUBLIC_KEY,
-      vapidPrivateKey: process.env.NUXT_VAPID_PRIVATE_KEY,
     },
   },
   css: ["~/assets/css/main.css"],
