@@ -46,7 +46,9 @@
     "typescript": "^5.9.3",
     "vite-plugin-vuetify": "^2.1.1",
     "vitest": "^5.1.0",
-    "vuetify": "^3.7.0"
+    "vuetify": "^3.7.0",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1"
   },
   "overrides": {
     "vue": "latest",
