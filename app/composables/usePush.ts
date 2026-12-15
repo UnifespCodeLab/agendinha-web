@@ -5,7 +5,7 @@ export function usePushNotifications(id_usuario: number) {
   const headers = () => ({ Authorization: `Bearer ${token.value}` });
 
   async function getEndpoint() {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await getRegistration();
     return (await reg.pushManager.getSubscription())?.endpoint ?? null;
   }
 
@@ -16,13 +16,17 @@ export function usePushNotifications(id_usuario: number) {
     "Notification" in window;
 
   async function syncSubscription(prefs?: { appointments: boolean; aparte: boolean }) {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await getRegistration();
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
-      sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(config.public.vapidPublicKey as string),
-      });
+      sub = await withTimeout(
+        reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: config.public.vapidPublicKey as string,
+        }),
+        15000,
+        "inscrição no serviço de push",
+      );
     }
     const json = sub.toJSON();
     await $api("/push/subscriptions", {
@@ -32,7 +36,6 @@ export function usePushNotifications(id_usuario: number) {
         endpoint: json.endpoint,
         p256dh: json.keys?.p256dh,
         auth: json.keys?.auth,
-        // só envia as preferências quando elas forem informadas
         ...(prefs && {
           pref_agendamentos: prefs.appointments,
           pref_aparte: prefs.aparte,
@@ -65,7 +68,7 @@ export function usePushNotifications(id_usuario: number) {
   }
 
   async function disable() {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await getRegistration();
     const sub = await reg.pushManager.getSubscription();
     if (!sub) return;
     const endpoint = sub.endpoint;
@@ -79,6 +82,23 @@ export function usePushNotifications(id_usuario: number) {
     } catch (e) {
       console.warn(e);
     }
+  }
+
+  function withTimeout<T>(promise: Promise<T>, ms: number, etapa: string): Promise<T> {
+    return Promise.race([
+      promise,
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error(`Tempo esgotado: ${etapa}`)), ms),
+      ),
+    ]);
+  }
+
+  async function getRegistration() {
+    const existente = await navigator.serviceWorker.getRegistration();
+    if (!existente) {
+      throw new Error("Service worker não está registrado neste aparelho");
+    }
+    return withTimeout(navigator.serviceWorker.ready, 8000, "service worker ativo");
   }
 
   return { supported, syncSubscription, savePreferences, enable, disable };

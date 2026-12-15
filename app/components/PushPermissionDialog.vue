@@ -78,9 +78,9 @@ async function aceitar() {
     } else {
       toast.error("Permissão não concedida.");
     }
-  } catch (e) {
+  } catch (e: any) {
     console.error(e);
-    toast.error("Não foi possível ativar as notificações.");
+    toast.error(e?.message || "Não foi possível ativar as notificações.");
   } finally {
     loading.value = false;
     open.value = false;
