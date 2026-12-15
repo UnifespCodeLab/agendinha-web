@@ -25,7 +25,18 @@
         :append-inner-icon="user.senhaAtual.show ? 'mdi-eye' : 'mdi-eye-off'"
         @click:append-inner="user.senhaAtual.show = !user.senhaAtual.show"
       />
-      <p class="text-h7 mb-2">Esqueci minha senha</p>
+      <div class="d-flex justify-end mb-2">
+        <v-btn
+          variant="text"
+          size="small"
+          class="text-blue-dark px-0"
+          :loading="enviandoReset"
+          :disabled="enviandoReset || resetCooldown > 0"
+          @click="forgotPassword"
+        >
+          {{ resetCooldown > 0 ? `Reenviar em ${resetCooldown}s` : "Esqueci minha senha" }}
+        </v-btn>
+      </div>
       <v-text-field
         v-model="user.novaSenha.value"
         label="Nova Senha"
@@ -78,17 +89,70 @@ export default defineComponent({
       auth: storeToRefs(useAuthStore()),
       loader: useLoaderStore(),
       toast: useNuxtApp().$toast as any,
+      enviandoReset: false,
+      resetCooldown: 0,
+      resetTimer: null as ReturnType<typeof setInterval> | null,
     };
   },
+  beforeUnmount() {
+    if (this.resetTimer) clearInterval(this.resetTimer);
+  },
   methods: {
+    async forgotPassword() {
+      const email = this.auth.user?.email;
+      if (!email) {
+        this.toast.error("Não foi possível identificar o seu e-mail.");
+        return;
+      }
+
+      this.enviandoReset = true;
+      try {
+        const { $api } = useNuxtApp();
+        await $api("/usuarios/email/redefinir-senha", {
+          method: "POST",
+          body: { email },
+        });
+
+        this.toast.success(`Enviamos as instruções para ${email}.`);
+        this.startCooldown();
+      } catch (err: any) {
+        const status = err?.statusCode ?? err?.status ?? err?.response?.status;
+
+        if (status === 403) {
+          this.toast.error(
+            "Esta conta não permite redefinir a senha por e-mail (login com Google ou cadastro não confirmado).",
+          );
+        } else if (status === 401) {
+          this.toast.error("Não existe nenhuma conta associada a este e-mail.");
+        } else {
+          this.toast.error("Não foi possível enviar o e-mail. Tente novamente.");
+        }
+        console.error(err);
+      } finally {
+        this.enviandoReset = false;
+      }
+    },
+    startCooldown(segundos = 60) {
+      this.resetCooldown = segundos;
+      if (this.resetTimer) clearInterval(this.resetTimer);
+      this.resetTimer = setInterval(() => {
+        this.resetCooldown--;
+        if (this.resetCooldown <= 0 && this.resetTimer) {
+          clearInterval(this.resetTimer);
+          this.resetTimer = null;
+        }
+      }, 1000);
+    },
     async updatePassword() {
+      if (this.user.novaSenha.value !== this.user.confirmarNovaSenha.value) {
+        this.toast.error("Senhas não são iguais.");
+        return;
+      }
+
       this.loader.startLoading();
       try {
-        if (this.user.novaSenha.value != this.user.confirmarNovaSenha.value) {
-          this.toast.error("Senhas não são iguais.");
-          this.loader.endLoading();
-          return;
-        }
+        const { $api } = useNuxtApp();
+        const token = useCookie("token");
 
         const body: UserNewPasswordWithLogin = {
           id: this.auth.user.id_usuario,
@@ -96,32 +160,29 @@ export default defineComponent({
           senha_nova: this.user.novaSenha.value,
         };
 
-        const { $api } = useNuxtApp();
-
-        const response: any = await $api("/usuarios/redefinir-senha", {
+        await $api("/usuarios/redefinir-senha", {
           method: "PUT",
+          headers: { Authorization: `Bearer ${token.value}` },
           body,
         });
 
-        if (response.status == 401 || response.status == 400) {
-          this.toast.error("Senha atual digitada não coincide com a salva.");
-          this.loader.endLoading();
-          return;
-        }
-
-        if (response.status == 200) {
-          this.toast.success("Senha alterada com sucesso.");
-          this.$router.push("/perfil");
-          this.loader.endLoading();
-          return;
-        }
-
-        this.toast.error("Erro ao alterar senha.");
+        this.toast.success("Senha alterada com sucesso.");
+        this.$router.push("/perfil");
       } catch (err: any) {
-        this.toast.error("Erro ao alterar senha.");
+        const status = err?.statusCode ?? err?.status ?? err?.response?.status;
+        const code = err?.data?.code ?? err?.response?._data?.code;
+
+        if (code === "senha_atual_incorreta" || status === 401) {
+          this.toast.error("Senha atual incorreta. Se não lembra, use “Esqueci minha senha”.");
+        } else if (status === 400) {
+          this.toast.error("Dados inválidos. Verifique a nova senha.");
+        } else {
+          this.toast.error("Erro ao alterar senha.");
+        }
         console.error(err);
+      } finally {
+        this.loader.endLoading();
       }
-      this.loader.endLoading();
     },
   },
 });

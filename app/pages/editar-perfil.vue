@@ -69,8 +69,10 @@ export default defineComponent({
   },
   methods: {
     async update() {
-      const testName = /^[A-Za-z](?:[A-Za-z ]*[A-Za-z])$/;
-      if (!testName.test(this.user.nome)) {
+      const testName = /^\p{L}+(?:[ '-]\p{L}+)*$/u;
+      const nome = this.user.nome.trim().replace(/\s+/g, " ");
+
+      if (!testName.test(nome)) {
         this.toast.error("Nome inválido.");
         return;
       }
@@ -78,32 +80,28 @@ export default defineComponent({
       this.loader.startLoading();
 
       const userUpdate: UserUpdate = {
-        nome: this.user.nome,
+        nome,
         email: this.user.email,
       };
 
       try {
         const { $api } = useNuxtApp();
         const token = useCookie("token");
-        const response: any = await $api("/usuarios/update", {
+        await $api("/usuarios/update", {
           method: "PUT",
-          headers: {
-            Authorization: `Bearer ${token.value}`,
-          },
+          headers: { Authorization: `Bearer ${token.value}` },
           body: userUpdate,
         });
 
-        if (response.status == 200 || response.status == 201) {
-          this.toast.success("Alteração feita com sucesso.");
-          this.$router.push("/perfil");
-        }
+        this.toast.success("Alteração feita com sucesso.");
+        this.$router.push("/perfil");
       } catch (error) {
-        this.toast.success("Erro ao editar dados.");
-        throw error;
+        console.error(error);
+        this.toast.error("Erro ao editar dados.");
+      } finally {
+        this.loader.endLoading();
       }
-
-      this.loader.endLoading();
-    },
+    }
   },
 });
 </script>
