@@ -24,7 +24,7 @@
       <img
         v-if="user.foto_perfil"
         class="rounded-square"
-        :src="formatProfilePhotoURL(user.foto_perfil!)"
+        :src="user.foto_perfil!"
       >
       <v-icon v-else size="60">mdi-account-outline</v-icon>
     </template>
@@ -35,7 +35,6 @@
 import type { User } from "~/types/user";
 import formatPhoneNumber from "~/utils/formatPhoneNumber";
 
-const config = useRuntimeConfig();
 defineProps({
   users: {
     type: Array as PropType<User[]>,
@@ -44,11 +43,6 @@ defineProps({
 });
 
 const emit = defineEmits(['requestDetails'])
-
-function formatProfilePhotoURL(value: string): string {
-  const imageLocation: string = value.substring(value.indexOf("/media"));
-  return config.public.apiBase + imageLocation;
-}
 </script>
 
 <style lang="css" scoped>
