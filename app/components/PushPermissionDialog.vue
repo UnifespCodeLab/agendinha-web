@@ -23,14 +23,25 @@ import { useAuthStore } from "~/stores/auth";
 const REASK_AFTER_DAYS = 7;
 
 const auth = useAuthStore();
-const { supported, syncSubscription, enable } = usePushNotifications(auth.user!.id_usuario);
+const { supported, syncSubscription, enable, savePreferences } = usePushNotifications(auth.user!.id_usuario);
 const { $toast } = useNuxtApp();
 const toast = $toast as any;
 
 const open = ref(false);
 const loading = ref(false);
 
+const prefsKey = () => `notif-prefs:${auth.user?.id_usuario}`;
 const storageKey = () => `push-prompt:${auth.user?.id_usuario}`;
+
+function temPrefsSalvas() {
+  return !!localStorage.getItem(prefsKey());
+}
+
+async function aplicarPadrao() {  
+  const prefs = { enabled: true, appointments: true, aparte: true };
+  localStorage.setItem(prefsKey(), JSON.stringify(prefs));
+  await savePreferences({ appointments: true, aparte: true });
+}
 
 function foiDispensadoRecentemente() {
   const salvo = localStorage.getItem(storageKey());
@@ -43,7 +54,12 @@ onMounted(async () => {
   if (!supported()) return;
 
   if (Notification.permission === "granted") {
-    try { await syncSubscription(); } catch (e) { console.warn(e); }
+    try {
+      await syncSubscription();
+      if (!temPrefsSalvas()) await aplicarPadrao();
+    } catch (e) {
+      console.warn(e);
+    }
     return;
   }
 
@@ -56,8 +72,12 @@ async function aceitar() {
   loading.value = true;
   try {
     const ok = await enable();
-    if (ok) toast.success("Notificações ativadas.");
-    else toast.error("Permissão não concedida.");
+    if (ok) {
+      await aplicarPadrao();
+      toast.success("Notificações ativadas.");
+    } else {
+      toast.error("Permissão não concedida.");
+    }
   } catch (e) {
     console.error(e);
     toast.error("Não foi possível ativar as notificações.");
