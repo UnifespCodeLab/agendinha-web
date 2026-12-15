@@ -39,8 +39,6 @@
         </div>
       </template>
       <v-divider :thickness="3" />
-
-      <!-- área rolável -->
       <div class="flex-grow-1 overflow-y-auto">
         <v-card-title class="font-weight-bold text-wrap">
           {{

@@ -71,7 +71,7 @@ const contacts = [
     title: "Telefone",
     info: ["(12) 98245-4711"],
     action: "Ligar",
-    callbackAction: () => changePage("tel:+1298245-4711"),
+    callbackAction: () => changePage("tel:+551298245-4711"),
     callbackClipboard: () => copy("(12) 98245-4711"),
   },
   {
