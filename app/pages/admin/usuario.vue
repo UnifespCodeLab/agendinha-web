@@ -340,7 +340,7 @@ export default defineComponent({
           this.user.telefone = "";
           this.haveGuardian = false;
           await this.loadUsers();
-        } else if (response.status == 401) $toast.error(response.data.message);
+        } else $toast.error(response.data.message);
       } catch (e: any) {
         console.error(e);
         $toast.error("Erro ao fazer o cadastro.");
