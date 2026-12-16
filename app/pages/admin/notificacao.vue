@@ -1,13 +1,6 @@
 <template>
-  <v-container fluid class="h-100 position-fixed">
-    <v-app-bar>
-      <template #prepend>
-        <v-app-bar-title class="font-weight-bold ml-2">
-          Gerenciar Notificações
-        </v-app-bar-title>
-      </template>
-    </v-app-bar>
-    <div class="mt-16 pt-2 w-100 mx-auto px-4">
+  <v-main :class="{'position-fixed' : !mdAndUp }" class="page-main">
+    <v-container class="page-container">
       <v-form
         ref="formRef"
         class="pt-2 pb-4"
@@ -88,24 +81,28 @@
             />
           </v-col>
         </v-row>
-        <v-btn
-          class="w-100 mt-2"
-          color="primary"
-          :loading="salvando"
-          type="submit"
-        >
-          Cadastrar notificação
-        </v-btn>
+        <div class="d-flex justify-center mt-2">
+          <v-btn
+            class="submit-btn"
+            color="primary"
+            :loading="salvando"
+            type="submit"
+          >
+            Cadastrar notificação
+          </v-btn>
+        </div>
       </v-form>
-    </div>
-  </v-container>
+    </v-container>
+  </v-main>
 </template>
 
 <script setup lang="ts">
 import type NotificationRegister from "~/types/notificationRegister";
+import { useDisplay } from "vuetify";
 
-definePageMeta({ showHeader: true, requiresRole: "ROLE_ADMIN" });
+definePageMeta({ namepage: "Gerenciar Notificações", showHeader: true, requiresRole: "ROLE_ADMIN" });
 
+const { mdAndUp } = useDisplay();
 const { $api, $toast } = useNuxtApp();
 const toast = $toast as any;
 const tokenCookie = useCookie<string | null>("token");
@@ -174,7 +171,6 @@ const salvarNotificacao = async () => {
   }
 };
 
-// Busca de pacientes (com debounce)
 watch(pesquisaPaciente, (val: string) => {
   if (timeoutBusca) clearTimeout(timeoutBusca);
 
@@ -205,3 +201,28 @@ watch(pesquisaPaciente, (val: string) => {
   }, 500);
 });
 </script>
+
+<style scoped>
+.page-container {
+  max-width: 720px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.submit-btn {
+  width: 100%;
+}
+
+@media (min-width: 960px) {
+  .submit-btn {
+    width: auto;
+    min-width: 260px;
+  }
+}
+
+@media (max-width: 959px) {
+  .page-main {
+    padding-bottom: 72px;
+  }
+}
+</style>

@@ -1,6 +1,15 @@
 <template>
-  <v-bottom-sheet v-model="status" height="75%" content-class="generic-card">
-    <v-card class="rounded-t-xl rounded-b-0 overflow-y-auto">
+  <v-bottom-sheet
+    v-model="status"
+    :height="mdAndUp ? undefined : '75%'"
+    :max-width="mdAndUp ? 640 : undefined"
+    :inset="mdAndUp"
+    content-class="generic-card"
+  >
+    <v-card
+      class="rounded-t-xl rounded-b-0 d-flex flex-column h-100"
+      :max-height="mdAndUp ? '90vh' : undefined"
+    >
       <template #append>
         <div class="d-flex ga-2 align-center mt-2 mr-2">
           <v-avatar
@@ -14,69 +23,95 @@
         </div>
       </template>
       <v-divider :thickness="3" />
-      <div class="d-flex align-center ga-3 px-4 pt-4">
-        <div class="min-w-0">
-          <v-card-title class="font-weight-bold text-wrap pa-0">
-            {{ props.nome }}
-          </v-card-title>
-          <v-card-subtitle class="pa-0 text-wrap">
-            {{ props.email }}
-          </v-card-subtitle>
+      <div class="flex-grow-1 overflow-y-auto">
+        <div class="d-flex align-center ga-3 px-4 pt-4">
+          <div class="min-w-0">
+            <v-card-title class="font-weight-bold text-wrap pa-0">
+              {{ props.nome }}
+            </v-card-title>
+            <v-card-subtitle class="pa-0 text-wrap">
+              {{ props.email }}
+            </v-card-subtitle>
+          </div>
         </div>
+        <v-card-text class="pb-0">
+          <v-chip
+            size="small"
+            variant="tonal"
+            :color="props.cadastro_confirmado ? 'success' : 'warning'"
+            :prepend-icon="props.cadastro_confirmado ? 'mdi-check-circle-outline' : 'mdi-clock-outline'"
+          >
+            {{ props.cadastro_confirmado ? "Cadastro confirmado" : "Aguardando confirmação" }}
+          </v-chip>
+        </v-card-text>
+        <v-card-text class="pt-4">
+          <v-row dense>
+            <v-col cols="12" md="6">
+              <v-text-field
+                v-model="form.nome"
+                prepend-inner-icon="mdi-account-outline"
+                label="Nome"
+                :rules="[(v: string) => !!v?.trim() || 'O nome é obrigatório']"
+              />
+            </v-col>
+            <v-col cols="12" md="6">
+              <v-mask-input
+                v-model="form.telefone"
+                prepend-inner-icon="mdi-phone-outline"
+                label="Telefone"
+                mask="(##) #####-####"
+              >
+                <template #append>
+                  <v-btn
+                    icon
+                    variant="flat"
+                    color="#25D366"
+                    size="small"
+                    :href="whatsappLink"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    :disabled="!whatsappLink"
+                    aria-label="Abrir conversa no WhatsApp"
+                  >
+                    <v-icon color="white">mdi-whatsapp</v-icon>
+                  </v-btn>
+                </template>
+              </v-mask-input>
+            </v-col>
+            <v-col cols="12">
+              <v-autocomplete
+                v-model="selectedGuardian"
+                v-model:search="guardianSearch"
+                :items="foundGuardians"
+                :loading="searchingGuardians"
+                item-title="nome"
+                return-object
+                prepend-inner-icon="mdi-account-search"
+                label="Responsável"
+                placeholder="Buscar por nome..."
+                clearable
+                :hide-no-data="!guardianSearch || guardianSearch.length < 2"
+                @update:model-value="onGuardianChange"
+              >
+                <template #no-data>
+                  <v-list-item>
+                    <v-list-item-title v-if="searchingGuardians" class="d-flex align-center">
+                      <v-progress-circular indeterminate size="20" width="2" color="primary" class="mr-2" />
+                      Buscando responsáveis...
+                    </v-list-item-title>
+                    <v-list-item-title v-else>
+                      Nenhum responsável encontrado.
+                    </v-list-item-title>
+                  </v-list-item>
+                </template>
+                <template #item="{ props: itemProps, item }">
+                  <v-list-item v-bind="itemProps" :subtitle="item.raw.email" />
+                </template>
+              </v-autocomplete>
+            </v-col>
+          </v-row>
+        </v-card-text>
       </div>
-      <v-card-text class="pb-0">
-        <v-chip
-          size="small"
-          variant="tonal"
-          :color="props.cadastro_confirmado ? 'success' : 'warning'"
-          :prepend-icon="props.cadastro_confirmado ? 'mdi-check-circle-outline' : 'mdi-clock-outline'"
-        >
-          {{ props.cadastro_confirmado ? "Cadastro confirmado" : "Aguardando confirmação" }}
-        </v-chip>
-      </v-card-text>
-      <v-card-text class="pt-4">
-        <v-text-field
-          v-model="form.nome"
-          prepend-inner-icon="mdi-account-outline"
-          label="Nome"
-          :rules="[(v: string) => !!v?.trim() || 'O nome é obrigatório']"
-        />
-        <v-mask-input
-          v-model="form.telefone"
-          prepend-inner-icon="mdi-phone-outline"
-          label="Telefone"
-          mask="(##) #####-####"
-        />
-        <v-autocomplete
-          v-model="selectedGuardian"
-          v-model:search="guardianSearch"
-          :items="foundGuardians"
-          :loading="searchingGuardians"
-          item-title="nome"
-          return-object
-          prepend-inner-icon="mdi-account-search"
-          label="Responsável"
-          placeholder="Buscar por nome..."
-          clearable
-          :hide-no-data="!guardianSearch || guardianSearch.length < 2"
-          @update:model-value="onGuardianChange"
-        >
-          <template #no-data>
-            <v-list-item>
-              <v-list-item-title v-if="searchingGuardians" class="d-flex align-center">
-                <v-progress-circular indeterminate size="20" width="2" color="primary" class="mr-2" />
-                Buscando responsáveis...
-              </v-list-item-title>
-              <v-list-item-title v-else>
-                Nenhum responsável encontrado.
-              </v-list-item-title>
-            </v-list-item>
-          </template>
-          <template #item="{ props: itemProps, item }">
-            <v-list-item v-bind="itemProps" :subtitle="item.raw.email" />
-          </template>
-        </v-autocomplete>
-      </v-card-text>
       <v-divider :thickness="3" />
       <v-card-actions>
         <v-btn
@@ -134,6 +169,9 @@
 
 <script lang="ts" setup>
 import type ShowUser from "~/types/showUser";
+import { useDisplay } from "vuetify";
+
+const { mdAndUp } = useDisplay();
 
 const PHONE_BR_REGEX =
   /^(?:\+?55\s?)?(?:\(?[1-9][0-9]\)?\s?)?(?:9\d{4}|[2-5]\d{3})-?\d{4}$/;
@@ -141,7 +179,6 @@ const PHONE_BR_REGEX =
 const props = defineProps<ShowUser>();
 const emit = defineEmits<{
   (e: "close"): void;
-  (e: "saved"): void;
   (e: "deleted", id: number): void;
 }>();
 
@@ -167,6 +204,14 @@ const guardianSearch = ref(props.nome_responsavel ?? "");
 const foundGuardians = ref<any[]>(selectedGuardian.value ? [selectedGuardian.value] : []);
 const searchingGuardians = ref(false);
 const guardianTouched = ref(false);
+
+const whatsappLink = computed(() => {
+  const digits = form.telefone.replace(/\D/g, "");
+  if (!digits) return undefined;
+  const number = digits.length > 11 && digits.startsWith("55") ? digits : `55${digits}`;
+  return `https://wa.me/${number}`;
+});
+
 let guardianTimeout: ReturnType<typeof setTimeout> | null = null;
 
 const guardianId = (g: any) =>
@@ -247,7 +292,7 @@ async function save() {
     });
     if (res.status === 200) {
       toast.success("Usuário atualizado!");
-      emit("saved");
+      emit("close");
     } else toast.error("Erro ao atualizar usuário.");
   } catch {
     toast.error("Erro ao atualizar usuário.");

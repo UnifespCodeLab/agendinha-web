@@ -3,6 +3,7 @@
     v-for="appointment in appointments"
     :key="appointment.id_agendamento"
     class="d-flex justify-space-between align-center w-100"
+    @click="$emit('requestDetails', appointment)"
   >
     <section class="text-center text-h6 text-blue-dark font-weight-bold">
       <p>{{ formatDate(convertToISODate(appointment.data)).day }}</p>
@@ -30,8 +31,7 @@
           class="mt-6"
           color="blue-dark"
           size="35"
-          icon="mdi-chevron-right"
-          @click="$emit('requestDetails', appointment)"
+          icon="mdi-chevron-right" 
         />
       </template>
     </v-card>

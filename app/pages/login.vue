@@ -94,9 +94,6 @@ export default defineComponent({
         this.loader.endLoading();
         if (this.auth.user.role == "ROLE_ADMIN") this.$router.push("/admin");
         else this.$router.push("/");
-
-        const permission = await Notification.requestPermission();
-        if (permission == "granted") await usePush(this.auth.user.id_usuario);
       });
     },
     async login() {
@@ -120,8 +117,6 @@ export default defineComponent({
         this.loader.endLoading();
         if (this.auth.user.role == "ROLE_ADMIN") this.$router.push("/admin");
         else this.$router.push("/");
-        const permission = await Notification.requestPermission();
-        if (permission == "granted") await usePush(this.auth.user.id_usuario);
         this.loader.endLoading();
         return;
       }

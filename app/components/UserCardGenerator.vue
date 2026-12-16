@@ -1,13 +1,13 @@
 <template>
   <v-card
+    v-for="user in users"
+    :key="user.id_usuario"
     variant="flat"
     color="#E6F6FE"
     rounded="xl"
     class="card w-100 mt-4"
-    v-for="user in users"
-    :key="user.id_usuario"
     :subtitle="`${user.email}`"
-    @click="$emit('requestDetails', user)"
+    @click="emit('requestDetails', user)"
   >
     <v-card-item v-if="user.telefone">
       <v-icon class="mr-2">mdi-phone-outline</v-icon>
@@ -24,8 +24,8 @@
       <img
         v-if="user.foto_perfil"
         class="rounded-square"
-        :src="formatProfilePhotoURL(user.foto_perfil!)"
-      />
+        :src="user.foto_perfil!"
+      >
       <v-icon v-else size="60">mdi-account-outline</v-icon>
     </template>
   </v-card>
@@ -35,7 +35,6 @@
 import type { User } from "~/types/user";
 import formatPhoneNumber from "~/utils/formatPhoneNumber";
 
-const config = useRuntimeConfig();
 defineProps({
   users: {
     type: Array as PropType<User[]>,
@@ -44,11 +43,6 @@ defineProps({
 });
 
 const emit = defineEmits(['requestDetails'])
-
-function formatProfilePhotoURL(value: string): string {
-  const imageLocation: string = value.substring(value.indexOf("/media"));
-  return config.public.apiBase + imageLocation;
-}
 </script>
 
 <style lang="css" scoped>

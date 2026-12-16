@@ -1,43 +1,45 @@
 <template>
-  <v-container class="h-100 position-fixed">
-    <v-app-bar>
-      <template #prepend>
-        <v-app-bar-title class="font-weight-bold ml-2"> Menu </v-app-bar-title>
-      </template>
-    </v-app-bar>
-    <v-main class="text-center d-flex h-100 justify-space-between flex-column">
+  <v-main class="menu-page" :class="{'position-fixed' : !mdAndUp }">
+    <v-container class="menu-container">
       <client-only>
-        <h3 style="color: #4b4b4b">
-          Bem-vindo(a) de volta, {{ auth.user.nome }}
-        </h3>
+        <div class="text-center">
+          <v-avatar size="72" color="#BCD4FF">
+            <v-icon size="40" color="#0C3784">mdi-account-cog-outline</v-icon>
+          </v-avatar>
+          <h3 class="welcome-title mt-4">
+            Bem-vindo(a) de volta, {{ auth.user.nome }}
+          </h3>
+        </div>
       </client-only>
-      <section class="d-flex flex-column ga-10">
+      <section class="menu-actions">
         <v-btn
           class="w-100"
           color="#F8F8F8"
+          size="large"
           text="Desconectar"
           prepend-icon="mdi-exit-to-app"
           to="/login"
           @click="logUserOut"
         />
-        <p class="text-primary mb-14 cursor-pointer" @click="requestDelete">
+        <p class="text-primary text-center cursor-pointer" @click="requestDelete">
           Excluir Conta
         </p>
       </section>
-    </v-main>
-    <div v-if="showDelete">
-      <delete-account
-        :show="showDelete"
-        :user-id="user.id_usuario"
-        @close="requestDelete"
-      />
-    </div>
-  </v-container>
+    </v-container>
+    <delete-account
+      v-if="showDelete"
+      :show="showDelete"
+      :user-id="user.id_usuario"
+      @close="requestDelete"
+    />
+  </v-main>
 </template>
 
 <script setup lang="ts">
 import { useAuthStore } from "~/stores/auth";
+import { useDisplay } from "vuetify";
 
+const { mdAndUp } = useDisplay();
 const auth = useAuthStore();
 const { user } = storeToRefs(auth);
 const showDelete = ref(false);
@@ -45,6 +47,7 @@ const showDelete = ref(false);
 definePageMeta({
   showHeader: true,
   requiresRole: "ROLE_ADMIN",
+  namepage: 'Menu'
 });
 
 function logUserOut(): void {
@@ -55,3 +58,40 @@ function requestDelete(): void {
   showDelete.value = !showDelete.value;
 }
 </script>
+
+<style scoped>
+.menu-page {
+  padding-bottom: 72px;
+  width: 100%;
+}
+
+.menu-container {
+  min-height: calc(100dvh - 64px - 72px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: center;
+}
+
+.welcome-title {
+  color: #4b4b4b;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.menu-actions p {
+  margin: 0;
+}
+
+@media (min-width: 960px) {
+  .menu-container {
+    justify-content: center;
+    gap: 40px;
+    max-width: 380px;
+  }
+}
+</style>

@@ -1,12 +1,5 @@
 <template>
   <v-container class="pa-0 h-100 position-fixed">
-    <v-app-bar>
-      <template #prepend>
-        <v-app-bar-title class="font-weight-bold ml-2"
-          >Contatos da APARTE</v-app-bar-title
-        >
-      </template>
-    </v-app-bar>
     <v-main class="d-flex flex-column ga-2">
       <v-card
         v-for="contact in contacts"
@@ -56,6 +49,7 @@ import openMap from "~/utils/openMap";
 import copyToClipboard from "~/utils/copyToClipboard";
 
 definePageMeta({
+  namepage: "Contatos da APARTE",
   showHeader: true,
   requiresRole: "ROLE_USER",
 });
@@ -77,7 +71,7 @@ const contacts = [
     title: "Telefone",
     info: ["(12) 98245-4711"],
     action: "Ligar",
-    callbackAction: () => changePage("tel:+1298245-4711"),
+    callbackAction: () => changePage("tel:+551298245-4711"),
     callbackClipboard: () => copy("(12) 98245-4711"),
   },
   {
