@@ -163,7 +163,7 @@ function go(value: unknown) {
 
 @media (max-width: 450px) {
   .custom-tab p {
-    font-size: 12px;
+    font-size: 10px;
   }
 }
 </style>
