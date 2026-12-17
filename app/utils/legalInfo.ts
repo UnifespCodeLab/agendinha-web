@@ -4,7 +4,6 @@ export interface LegalSection {
   itens?: string[];
 }
 
-// Preencha com os dados reais antes de publicar
 export const NOME_APP = "Agendinha";
 export const ORGANIZACAO = "Aparte";
 export const EMAIL_CONTATO = "agendinha.aparte@gmail.com";

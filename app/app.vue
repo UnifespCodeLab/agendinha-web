@@ -3,6 +3,7 @@
   <NuxtLoadingIndicator />
   <v-progress-circular v-if="loader.isLoading" class="loading" indeterminate />
   <v-app :class="{ 'overlay-loading': loader.isLoading }">
+    <splash-screen :duration="7800" background="#ffffff" />
     <ClientOnly>
       <v-app-bar flat border="b" v-if="$route.meta.namepage">
         <template #prepend>
