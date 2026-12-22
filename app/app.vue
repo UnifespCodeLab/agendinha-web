@@ -1,8 +1,7 @@
 <template>
   <VitePwaManifest />
   <NuxtLoadingIndicator />
-  <v-progress-circular v-if="loader.isLoading" class="loading" indeterminate />
-  <v-app :class="{ 'overlay-loading': loader.isLoading }">
+  <v-app>
     <splash-screen :duration="7800" background="#ffffff" />
     <ClientOnly>
       <v-app-bar flat border="b" v-if="$route.meta.namepage">
@@ -13,15 +12,15 @@
     </ClientOnly>
     <NuxtPage />
     <ClientOnly>
-      <the-header v-if="$route.meta.showHeader" />
+      <the-header v-if="$route.meta.showHeader && auth.user.nome" />
     </ClientOnly>
   </v-app>
 </template>
 
 <script setup lang="ts">
-import { useLoaderStore } from "./stores/loader";
+import { useAuthStore } from "./stores/auth";
 
-const loader = useLoaderStore();
+const auth = useAuthStore();
 
 useSeoMeta({
   title: "Agendinha",
