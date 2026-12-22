@@ -53,6 +53,9 @@
         <v-img src="/images/codelab_logo.png" width="100"></v-img>
         <v-img src="/images/unifesp_logo.png" width="100"></v-img>
       </div>
+      <NuxtLink to="/login">
+        <v-btn class="content">Voltar</v-btn>
+      </NuxtLink>
     </section>
   </v-container>
 </template>
@@ -67,6 +70,10 @@ const institution = "ICT/UNIFESP · São José dos Campos";
 .logo {
   width: 100px;
   margin-left: 70px;
+}
+
+.content {
+  min-width: 350px;
 }
 
 .credits {
