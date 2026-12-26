@@ -1,22 +1,5 @@
 <template>
   <v-container>
-    <v-app-bar>
-      <template #prepend>
-        <v-app-bar-nav-icon>
-          <NuxtLink href="/editar-perfil">
-            <v-icon
-              style="background-color: #d7f2ff"
-              class="pa-4 rounded-xl"
-              color="blue-dark"
-              icon="mdi-chevron-left"
-            />
-          </NuxtLink>
-        </v-app-bar-nav-icon>
-        <v-app-bar-title class="font-weight-bold ml-2"
-          >Alterar senha</v-app-bar-title
-        >
-      </template>
-    </v-app-bar>
     <v-main>
       <v-text-field
         v-model="user.senhaAtual.value"
@@ -68,7 +51,7 @@ import { useLoaderStore } from "~/stores/loader";
 export default defineComponent({
   name: "UpdatePassword",
   setup() {
-    definePageMeta({ requiresRole: "ROLE_USER" });
+    definePageMeta({ namepage: "Alterar senha", backmode: true, requiresRole: "ROLE_USER" });
   },
   data() {
     return {

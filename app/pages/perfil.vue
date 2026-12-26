@@ -33,9 +33,16 @@
           @click="logUserOut"
         />
       </section>
-      <p class="text-primary mb-14 cursor-pointer" @click="requestDelete">
-        Excluir Conta
-      </p>
+      <section>
+        <p class="text-primary mb-5 cursor-pointer" @click="requestDelete">
+          Excluir Conta
+        </p>
+        <nuxt-link to="/creditos">
+          <p class="text-primary mb-14 cursor-pointer" style="font-size: 12px;">
+            Créditos
+          </p>
+        </nuxt-link>
+      </section>
     </v-main>
     <div v-if="showDelete">
       <delete-account

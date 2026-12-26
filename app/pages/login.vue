@@ -39,7 +39,7 @@
         class="font-weight-bold mb-4 text-blue-dark"
         >Esqueci minha senha</NuxtLink
       >
-      <v-btn class="content" @click="login">Entrar</v-btn>
+      <v-btn class="content" :loading="loader.isLoading" @click="login" >Entrar</v-btn>
       <p class="text-center">ou</p>
       <v-btn
         color="black"
@@ -47,6 +47,7 @@
         class="align-self-center"
         variant="outlined"
         @click="loginWithGoogle"
+        :loading="loader.isLoading"
       >
         <Icon class="mr-4" name="icons:google-logo" size="30" />
         Entrar com o Google
@@ -55,89 +56,81 @@
   </v-container>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import { useAuthStore } from "~/stores/auth";
 import { useLoaderStore } from "~/stores/loader";
 import { validateEmail } from "~/utils/validate";
 
-export default defineComponent({
-  name: "Login",
-  data() {
-    return {
-      user: {
-        email: "",
-        senha: "",
-      },
-      show: false,
-      auth: useAuthStore(),
-      loader: useLoaderStore(),
-      toast: useNuxtApp().$toast as any,
-    };
-  },
-  methods: {
-    loginWithGoogle() {
-      this.auth.authenticateUserGoogle(async (status: number, data: any) => {
-        if (status == 403) {
-          this.toast.error(
-            "Este e-mail já foi criado sem o login via Google. Use outro.",
-          );
-          this.loader.endLoading();
-          return;
-        }
+const auth = useAuthStore();
+const loader = useLoaderStore();
+const router = useRouter();
+const { $toast } = useNuxtApp();
 
-        if (status != 200) {
-          this.toast.error(data.message);
-          this.loader.endLoading();
-          return;
-        }
-
-        this.loader.endLoading();
-        if (this.auth.user.role == "ROLE_ADMIN") this.$router.push("/admin");
-        else this.$router.push("/");
-      });
-    },
-    async login() {
-      this.loader.startLoading();
-
-      if (!validateEmail(this.user.email)) {
-        this.toast.error("E-mail inválido.");
-        this.loader.endLoading();
-        return;
-      }
-
-      if (this.user.senha.length <= 0) {
-        this.toast.error("Senha inválida.");
-        this.loader.endLoading();
-        return;
-      }
-
-      const { status, data } = await this.auth.authenticateUser(this.user);
-
-      if (status == 200) {
-        this.loader.endLoading();
-        if (this.auth.user.role == "ROLE_ADMIN") this.$router.push("/admin");
-        else this.$router.push("/");
-        this.loader.endLoading();
-        return;
-      }
-
-      if (status == 401 || status == 400) {
-        this.toast.error(data.error);
-        this.loader.endLoading();
-        return;
-      }
-
-      if (status == 403) {
-        this.toast.error("Conta não confirmada.");
-        this.loader.endLoading();
-        return;
-      }
-
-      this.toast.error("Erro ao fazer login.");
-      this.loader.endLoading();
-    },
-  },
+const user = reactive({
+  email: "",
+  senha: "",
 });
+const show = ref(false);
+
+function redirectByRole() {
+  router.push(auth.user.role === "ROLE_ADMIN" ? "/admin" : "/agendamentos");
+}
+
+function showError(message: string) {
+  $toast.error(message);
+  loader.endLoading();
+}
+
+function loginWithGoogle() {
+  auth.authenticateUserGoogle(async (status: number, data: any) => {
+    if (status === 403) {
+      showError("Este e-mail já foi criado sem o login via Google. Use outro.");
+      return;
+    }
+
+    if (status !== 200) {
+      showError(data.message);
+      return;
+    }
+
+    loader.endLoading();
+    redirectByRole();
+  });
+}
+
+async function login() {
+  loader.startLoading();
+
+  if (!validateEmail(user.email)) {
+    showError("E-mail inválido.");
+    return;
+  }
+
+  if (!user.senha) {
+    showError("Senha inválida.");
+    return;
+  }
+
+  const { status, data } = await auth.authenticateUser(user);
+
+  if (status === 200) {
+    loader.endLoading();
+    redirectByRole();
+    return;
+  }
+
+  if (status === 401 || status === 400) {
+    showError(data.error);
+    return;
+  }
+
+  if (status === 403) {
+    showError("Conta não confirmada.");
+    return;
+  }
+
+  showError("Erro ao fazer login.");
+}
 </script>
 
 <style scoped>

@@ -26,6 +26,7 @@
           variant="flat"
           color="#FFAFAF"
           class="w-33"
+          :loading="loader.isLoading"
           @click="$emit('close')"
         >
           Não
@@ -33,6 +34,7 @@
         <v-btn
           variant="flat"
           class="w-66 font-weight-bold"
+          :loading="loader.isLoading"
           @click="requestDelete"
         >
           Sim
@@ -43,9 +45,11 @@
 </template>
 <script lang="ts" setup>
 import { useAuthStore } from "~/stores/auth";
+import { useLoaderStore } from "~/stores/loader";
 
 const { $api, $toast } = useNuxtApp();
 const auth = useAuthStore();
+const loader = useLoaderStore();
 const router = useRouter();
 const status = ref(false);
 
@@ -63,6 +67,7 @@ status.value = props.show;
 
 async function requestDelete(): Promise<void> {
   const token = useCookie("token");
+  loader.startLoading();
 
   const response: any = await $api("/usuarios/delete", {
     method: "DELETE",
@@ -73,10 +78,12 @@ async function requestDelete(): Promise<void> {
 
   if (response.status != 200) {
     $toast.error("Erro ao deletar conta.");
+    loader.endLoading();
     return;
   }
 
   auth.logout();
   router.push("/login");
+  loader.endLoading();
 }
 </script>

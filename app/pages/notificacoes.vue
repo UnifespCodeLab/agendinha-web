@@ -29,6 +29,9 @@
       <section v-else>
         <p class="text-center">Sem notificações encontradas</p>
       </section>
+      <div v-if="loader.isLoading" class="loading-layer">
+        <v-progress-circular indeterminate color="primary" />
+      </div>
     </v-main>
     <div v-if="showNotificationDetails">
       <notification-card
@@ -194,5 +197,10 @@ hr {
   overflow-y: auto;
   max-height: calc(100dvh - 140px);
   padding-bottom: 80px;
+}
+
+.loading-area {
+  position: relative;
+  min-height: 120px;
 }
 </style>

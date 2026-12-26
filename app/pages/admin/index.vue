@@ -19,11 +19,17 @@
           text="Desconectar"
           prepend-icon="mdi-exit-to-app"
           to="/login"
+          :loading="loader.isLoading"
           @click="logUserOut"
         />
-        <p class="text-primary text-center cursor-pointer" @click="requestDelete">
+        <p class="text-primary cursor-pointer" v-if="!loader.isLoading" @click="requestDelete">
           Excluir Conta
         </p>
+        <nuxt-link to="/creditos">
+          <p class="text-primary cursor-pointer" style="font-size: 12px;">
+            Créditos
+          </p>
+        </nuxt-link>
       </section>
     </v-container>
     <delete-account
@@ -38,9 +44,11 @@
 <script setup lang="ts">
 import { useAuthStore } from "~/stores/auth";
 import { useDisplay } from "vuetify";
+import { useLoaderStore } from "~/stores/loader";
 
 const { mdAndUp } = useDisplay();
 const auth = useAuthStore();
+const loader = useLoaderStore();
 const { user } = storeToRefs(auth);
 const showDelete = ref(false);
 
@@ -81,6 +89,7 @@ function requestDelete(): void {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  text-align: center;
 }
 
 .menu-actions p {

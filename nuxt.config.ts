@@ -3,6 +3,9 @@ import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
 export default defineNuxtConfig({
   app: {
     pageTransition: { name: "slide-right", mode: "out-in" },
+    head: {
+      link: [{ rel: "preload", as: "image", href: "/images/splash.gif" }],
+    },
   },
   compatibilityDate: "2024-04-03",
   devtools: { enabled: false },
@@ -26,6 +29,9 @@ export default defineNuxtConfig({
   ],
   pwa: {
     strategies: "injectManifest",
+    injectManifest: {
+      globPatterns: ["**/*.{js,css,html,png,svg,ico,gif}"],
+    },
     srcDir: "service-worker",
     filename: "sw.ts",
     registerType: "autoUpdate",

@@ -1,27 +1,39 @@
 <template>
   <VitePwaManifest />
   <NuxtLoadingIndicator />
-  <v-progress-circular v-if="loader.isLoading" class="loading" indeterminate />
-  <v-app :class="{ 'overlay-loading': loader.isLoading }">
+  <v-app>
+    <splash-screen :duration="7800" background="#ffffff" />
     <ClientOnly>
       <v-app-bar flat border="b" v-if="$route.meta.namepage">
         <template #prepend>
+          <v-app-bar-nav-icon v-if="$route.meta.backmode">
+            <NuxtLink :href="previousPath as string">
+              <v-icon
+                style="background-color: #d7f2ff"
+                class="pa-4 rounded-xl"
+                color="blue-dark"
+                icon="mdi-chevron-left"
+              />
+            </NuxtLink>
+          </v-app-bar-nav-icon>
           <v-app-bar-title class="font-weight-bold ml-2">{{ $route.meta.namepage }}</v-app-bar-title>
         </template>
       </v-app-bar>
     </ClientOnly>
     <NuxtPage />
     <ClientOnly>
-      <the-header v-if="$route.meta.showHeader" />
+      <the-header v-if="$route.meta.showHeader && auth.user.nome" />
     </ClientOnly>
   </v-app>
 </template>
 
 <script setup lang="ts">
-import { useLoaderStore } from "./stores/loader";
+import { useAuthStore } from "./stores/auth";
 
-const loader = useLoaderStore();
+const auth = useAuthStore();
+const router = useRouter();
 
+const previousPath = computed(() => router.options.history.state.back as string | null);
 useSeoMeta({
   title: "Agendinha",
 });

@@ -1,21 +1,5 @@
 <template>
   <v-container class="pa-2 h-100 position-fixed">
-    <v-app-bar>
-      <template #prepend>
-        <v-app-bar-nav-icon>
-          <NuxtLink href="/perfil">
-            <v-icon
-              style="background-color: #d7f2ff"
-              class="pa-4 rounded-xl"
-              color="blue-dark"
-              icon="mdi-chevron-left"
-            />
-          </NuxtLink>
-        </v-app-bar-nav-icon>
-        <v-app-bar-title class="font-weight-bold ml-2">Notificações</v-app-bar-title>
-      </template>
-    </v-app-bar>
-
     <v-main>
       <v-row class="d-flex pa-4 justify-space-between">
         <p class="mt-4">Receber Notificações</p>
@@ -27,7 +11,6 @@
           @update:model-value="toggleMaster"
         />
       </v-row>
-
       <v-container v-if="prefs.enabled" class="notification-card">
         <v-row class="d-flex justify-space-between mb-2">
           <p class="mt-2">Consultas e/ou Exames</p>
@@ -57,7 +40,7 @@
 <script setup lang="ts">
 import { useAuthStore } from "~/stores/auth";
 
-definePageMeta({ requiresRole: "ROLE_USER" });
+definePageMeta({ namepage: "Preferências de notificações", backmode: true, requiresRole: "ROLE_USER" });
 
 const auth = useAuthStore();
 const { supported, enable, disable, savePreferences } = usePushNotifications(auth.user!.id_usuario);

@@ -28,7 +28,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
       : [requiredRole];
 
     if (!allowedRoles.includes(user.value.role)) {
-      const target = user.value.role == "ROLE_ADMIN" ? "/admin" : "/";
+      const target = user.value.role == "ROLE_ADMIN" ? "/admin" : "/agendamentos";
       return navigateTo(target);
     }
   }
