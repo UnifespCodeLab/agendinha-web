@@ -23,9 +23,9 @@
           >
             Nenhum usuário encontrado.
           </p>
-          <UserCardGenerator 
-            v-else 
-            :users="users" 
+          <UserCardGenerator
+            v-else
+            :users="users"
             @request-details="openSelectedUser"
           />
         </v-tabs-window-item>
@@ -41,7 +41,7 @@
           <v-autocomplete
             v-if="haveGuardian"
             v-model="selectedGuardian"
-            v-model:search="guardianSearch"
+            v-model:search="guardianSearch!"
             :items="foundGuardians"
             :loading="searchingGuardians"
             item-title="nome"
@@ -104,12 +104,9 @@
             :append-inner-icon="show ? 'mdi-eye' : 'mdi-eye-off'"
             @click:append-inner="show = !show"
           />
-          <v-btn
-            class="w-100"
-            :loading="loader.isLoading"
-            @click="registerUser()"
-            >Criar conta</v-btn
-          >
+          <v-btn class="w-100" :loading="loader.isLoading" @click="registerUser">
+            Criar conta
+          </v-btn>
         </v-tabs-window-item>
         <v-tabs-window-item value="create-guardian" class="px-3 h-full">
           <v-mask-input
@@ -131,8 +128,8 @@
           />
           <v-btn
             class="w-100"
-            :loading="savingGuardian"
-            @click="registerGuardian()"
+            :loading="loader.isLoading"
+            @click="registerGuardian"
           >
             Criar responsável
           </v-btn>
@@ -140,7 +137,7 @@
       </v-tabs-window>
     </v-main>
     <div v-if="showDetails">
-      <UserEditCard 
+      <UserEditCard
         v-bind="selectedUser"
         @close="showDetails = false"
         @saved="loadUsers"
@@ -150,11 +147,11 @@
   </v-container>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useLoaderStore } from "~/stores/loader";
 import type UserRegister from "~/types/userRegister";
 import type { User } from "~/types/user";
-import { useAuthStore } from "~/stores/auth";
 import type GuardianRegister from "~/types/guardianRegister";
 import type ShowUser from "~/types/showUser";
 
@@ -162,241 +159,223 @@ const EMAIL_REGEX = /^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const PHONE_BR_REGEX =
   /^(?:\+?55\s?)?(?:\(?[1-9][0-9]\)?\s?)?(?:9\d{4}|[2-5]\d{3})-?\d{4}$/;
 
-export default defineComponent({
-  setup() {
-    definePageMeta({
-      namepage: "Gerenciar Usuários",
-      showHeader: true,
-      requiresRole: "ROLE_ADMIN",
+definePageMeta({
+  namepage: "Gerenciar Usuários",
+  showHeader: true,
+  requiresRole: "ROLE_ADMIN",
+});
+
+const { $api, $toast } = useNuxtApp();
+const toast = $toast as any;
+const token = useCookie("token");
+const loader = useLoaderStore();
+
+const user = reactive({
+  email: "",
+  nome: "",
+  senha: "",
+  telefone: "",
+} as UserRegister);
+const guardian = reactive({
+  email: "",
+  nome: "",
+  telefone: "",
+} as GuardianRegister);
+
+const haveGuardian = ref(false);
+const selectedGuardian = ref<any>(null);
+const guardianSearch = ref<string | null>("");
+const foundGuardians = ref<any[]>([]);
+const searchingGuardians = ref(false);
+let guardianSearchTimeout: ReturnType<typeof setTimeout> | null = null;
+
+const users = ref<User[]>([]);
+const show = ref(false);
+const tab = ref<string | null>("list");
+const showDetails = ref(false);
+const selectedUser = ref({ show: false } as ShowUser);
+
+function authHeaders() {
+  return { Authorization: `Bearer ${token.value}` };
+}
+
+function openSelectedUser(selected: User) {
+  selectedUser.value = {
+    id_usuario: selected.id_usuario,
+    telefone: selected.telefone || selected.responsavel?.telefone,
+    nome: selected.nome,
+    email: selected.email,
+    cadastro_confirmado: selected.cadastro_confirmado,
+    nome_responsavel: selected.responsavel?.nome,
+    show: true,
+  } as ShowUser;
+  showDetails.value = true;
+}
+
+function clearGuardianSelection() {
+  selectedGuardian.value = null;
+  guardianSearch.value = "";
+  foundGuardians.value = [];
+}
+
+async function loadUsers() {
+  loader.startLoading();
+  try {
+    const response: any = await $api("/admin/usuarios", {
+      headers: authHeaders(),
+      query: { page_size: 100 },
     });
-  },
-  data() {
-    return {
-      user: {
-        email: "",
-        nome: "",
-        senha: "",
-        telefone: "",
-      } as UserRegister,
-      guardian: {
-        email: "",
-        nome: "",
-        telefone: "",
-      } as GuardianRegister,
-      haveGuardian: false,
-      selectedGuardian: null as any,
-      guardianSearch: "",
-      foundGuardians: [] as any[],
-      searchingGuardians: false,
-      guardianSearchTimeout: null as ReturnType<typeof setTimeout> | null,
-      savingGuardian: false,
-      users: [] as User[],
-      show: false,
-      loader: useLoaderStore(),
-      auth: useAuthStore(),
-      tab: "list" as string | null,
-      showDetails: ref(false),
-      selectedUser: ref({ show: false } as ShowUser),
-    };
-  },
-  watch: {
-    guardianSearch(val: string | null) {
-      if (this.guardianSearchTimeout) clearTimeout(this.guardianSearchTimeout);
+    users.value = response.data.results.filter(
+      (item: User) => item.role === "ROLE_USER",
+    );
+  } catch (e) {
+    console.error(e);
+    toast.error("Não foi possível carregar os usuários.");
+  } finally {
+    loader.endLoading();
+  }
+}
 
-      if (this.selectedGuardian && val === this.selectedGuardian.nome) return;
+async function registerUser() {
+  if (!haveGuardian.value) {
+    if (!EMAIL_REGEX.test(user.email)) {
+      toast.error("E-mail inválido.");
+      return;
+    }
 
-      if (!val || val.length < 2) {
-        this.foundGuardians = [];
-        this.searchingGuardians = false;
-        return;
-      }
+    if (!PHONE_BR_REGEX.test(user.telefone)) {
+      toast.error("Telefone inválido.");
+      return;
+    }
+  }
 
-      this.searchingGuardians = true;
+  if (!user.senha) {
+    toast.error("Senha inválida.");
+    return;
+  }
 
-      this.guardianSearchTimeout = setTimeout(async () => {
-        const { $api } = useNuxtApp();
-        const token = useCookie("token");
-        try {
-          const res: any = await $api("/responsaveis/pesquisar", {
-            method: "GET",
-            query: { nome: val },
-            headers: { Authorization: `Bearer ${token.value}` },
-          });
-          this.foundGuardians = res.data || [];
-        } catch {
-          this.foundGuardians = [];
-        }
-        this.searchingGuardians = false;
-      }, 500);
-    },
-    haveGuardian(val: boolean) {
-      if (val) {
-        this.user.email = "";
-        this.user.telefone = "";
-      } else this.clearGuardianSelection();
-    },
-  },
-  async mounted() {
-    await this.loadUsers();
-  },
-  beforeUnmount() {
-    if (this.guardianSearchTimeout) clearTimeout(this.guardianSearchTimeout);
-  },
-  methods: {
-    openSelectedUser(user: User) {
-      this.selectedUser = {
-        id_usuario: user.id_usuario,
-        telefone: user.telefone ? user.telefone : user.responsavel?.telefone,
-        nome: user.nome,
-        email: user.email,
-        cadastro_confirmado: user.cadastro_confirmado,
-        nome_responsavel: user.responsavel?.nome,
-        show: true,
-      } as ShowUser;
-      this.showDetails = true;
-    },
+  if (haveGuardian.value && !selectedGuardian.value) {
+    toast.error("Selecione um responsável.");
+    return;
+  }
 
-    clearGuardianSelection() {
-      this.selectedGuardian = null;
-      this.guardianSearch = "";
-      this.foundGuardians = [];
-    },
+  loader.startLoading();
+  try {
+    const body: Record<string, any> = { ...user };
 
-    async loadUsers() {
-      const { $toast, $api } = useNuxtApp();
-      const token = useCookie("token");
-      this.loader.startLoading();
-      try {
-        const response = await $api("/admin/usuarios", {
-          headers: {
-            Authorization: `Bearer ${token.value}`,
-          },
-          query: { page_size: 100 },
-        });
-        this.users = response.data.results.filter(
-          (user: User) => user.role === "ROLE_USER"
-        );
-      } catch (e: any) {
-        console.error(e);
-        $toast.error("Não foi possível carregar os usuários.");
-      } finally {
-        this.loader.endLoading();
-      }
-    },
+    if (haveGuardian.value) {
+      const selected = selectedGuardian.value;
+      body.email = selected.email;
+      body.telefone = selected.telefone;
+      body.id_responsavel =
+        selected.id_responsavel ?? selected.id_usuario ?? selected.id;
+    } else {
+      body.telefone = user.telefone.replace(/[^0-9]/g, "");
+    }
 
-    async registerUser() {
-      const { $toast, $api } = useNuxtApp();
+    const response: any = await $api("/admin/usuarios/registrar", {
+      method: "POST",
+      body,
+      headers: authHeaders(),
+    });
 
-      if (!this.haveGuardian) {
-        if (!EMAIL_REGEX.test(this.user.email)) {
-          $toast.error("E-mail inválido.");
-          return;
-        }
+    if (response.status == 200) {
+      toast.success("E-mail de cadastro enviado.");
+      Object.assign(user, { email: "", nome: "", senha: "", telefone: "" });
+      haveGuardian.value = false;
+      await loadUsers();
+    } else {
+      toast.error(response.data.message);
+    }
+  } catch (e) {
+    console.error(e);
+    toast.error("Erro ao fazer o cadastro.");
+  } finally {
+    loader.endLoading();
+  }
+}
 
-        if (!PHONE_BR_REGEX.test(this.user.telefone)) {
-          $toast.error("Telefone inválido.");
-          return;
-        }
-      }
+async function registerGuardian() {
+  if (!guardian.nome || guardian.nome.trim().length < 2) {
+    toast.error("Nome inválido.");
+    return;
+  }
 
-      if (this.user.senha.length <= 0) {
-        $toast.error("Senha inválida.");
-        return;
-      }
+  if (!EMAIL_REGEX.test(guardian.email)) {
+    toast.error("E-mail inválido.");
+    return;
+  }
 
-      if (this.haveGuardian && !this.selectedGuardian) {
-        $toast.error("Selecione um responsável.");
-        return;
-      }
+  if (!PHONE_BR_REGEX.test(guardian.telefone)) {
+    toast.error("Telefone inválido.");
+    return;
+  }
 
-      this.loader.startLoading();
-      try {
-        const token = useCookie("token");
+  loader.startLoading();
+  try {
+    const response: any = await $api("/responsaveis/create", {
+      method: "POST",
+      body: {
+        ...guardian,
+        telefone: guardian.telefone.replace(/[^0-9]/g, ""),
+      },
+      headers: authHeaders(),
+    });
 
-        const body: Record<string, any> = { ...this.user };
+    if (response.status == 200 || response.status == 201) {
+      toast.success("Responsável criado com sucesso.");
+      Object.assign(guardian, { email: "", nome: "", telefone: "" });
+    } else if (response.status == 401) {
+      toast.error(response.data.message);
+    }
+  } catch (e) {
+    console.error(e);
+    toast.error("Erro ao criar responsável.");
+  } finally {
+    loader.endLoading();
+  }
+}
 
-        if (this.haveGuardian && this.selectedGuardian) {
-          body.email = this.selectedGuardian.email;
-          body.telefone = this.selectedGuardian.telefone;
-          body.id_responsavel =
-            this.selectedGuardian.id_responsavel ??
-            this.selectedGuardian.id_usuario ??
-            this.selectedGuardian.id;
-        } else body.telefone = this.user.telefone.replace(/[^0-9]/g, "");
+watch(guardianSearch, (val) => {
+  if (guardianSearchTimeout) clearTimeout(guardianSearchTimeout);
 
-        const response: any = await $api("/admin/usuarios/registrar", {
-          method: "POST",
-          body,
-          headers: {
-            Authorization: `Bearer ${token.value}`,
-          },
-        });
+  if (selectedGuardian.value && val === selectedGuardian.value.nome) return;
 
-        if (response.status == 200) {
-          $toast.success("E-mail de cadastro enviado.");
-          this.user.email = "";
-          this.user.nome = "";
-          this.user.senha = "";
-          this.user.telefone = "";
-          this.haveGuardian = false;
-          await this.loadUsers();
-        } else $toast.error(response.data.message);
-      } catch (e: any) {
-        console.error(e);
-        $toast.error("Erro ao fazer o cadastro.");
-      } finally {
-        this.loader.endLoading();
-      }
-    },
+  if (!val || val.length < 2) {
+    foundGuardians.value = [];
+    searchingGuardians.value = false;
+    return;
+  }
 
-    async registerGuardian() {
-      const { $toast, $api } = useNuxtApp();
+  searchingGuardians.value = true;
 
-      if (!this.guardian.nome || this.guardian.nome.trim().length < 2) {
-        $toast.error("Nome inválido.");
-        return;
-      }
+  guardianSearchTimeout = setTimeout(async () => {
+    try {
+      const res: any = await $api("/responsaveis/pesquisar", {
+        method: "GET",
+        query: { nome: val },
+        headers: authHeaders(),
+      });
+      foundGuardians.value = res.data || [];
+    } catch {
+      foundGuardians.value = [];
+    }
+    searchingGuardians.value = false;
+  }, 500);
+});
 
-      if (!EMAIL_REGEX.test(this.guardian.email)) {
-        $toast.error("E-mail inválido.");
-        return;
-      }
+watch(haveGuardian, (val) => {
+  if (val) {
+    user.email = "";
+    user.telefone = "";
+  } else {
+    clearGuardianSelection();
+  }
+});
 
-      if (!PHONE_BR_REGEX.test(this.guardian.telefone)) {
-        $toast.error("Telefone inválido.");
-        return;
-      }
+onMounted(loadUsers);
 
-      this.savingGuardian = true;
-      this.loader.startLoading();
-      try {
-        const token = useCookie("token");
-
-        const response: any = await $api("/responsaveis/create", {
-          method: "POST",
-          body: {
-            ...this.guardian,
-            telefone: this.guardian.telefone.replace(/[^0-9]/g, ""),
-          },
-          headers: {
-            Authorization: `Bearer ${token.value}`,
-          },
-        });
-
-        if (response.status == 200 || response.status == 201) {
-          $toast.success("Responsável criado com sucesso.");
-          this.guardian.email = "";
-          this.guardian.nome = "";
-          this.guardian.telefone = "";
-        } else if (response.status == 401) $toast.error(response.data.message);
-      } catch (e: any) {
-        console.error(e);
-        $toast.error("Erro ao criar responsável.");
-      } finally {
-        this.savingGuardian = false;
-        this.loader.endLoading();
-      }
-    },
-  },
+onBeforeUnmount(() => {
+  if (guardianSearchTimeout) clearTimeout(guardianSearchTimeout);
 });
 </script>

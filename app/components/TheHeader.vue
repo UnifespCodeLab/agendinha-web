@@ -89,7 +89,7 @@ const adminItems: NavItem[] = [
 ];
 
 const userItems: NavItem[] = [
-  { value: "/", label: "Início", icon: "mdi-home-outline" },
+  { value: "/agendamentos", label: "Início", icon: "mdi-home-outline" },
   { value: "/contatos", label: "Contatos", icon: "mdi-phone-outline" },
   { value: "/notificacoes", label: "Notificações", icon: "mdi-bell-outline", badge: true },
   { value: "/perfil", label: "Perfil", icon: "mdi-account-outline" },
@@ -106,7 +106,7 @@ watch(
 );
 
 function isActive(value: string): boolean {
-  if (value === "/" || value === "/admin") return route.path === value;
+  if (value === "/agendamentos" || value === "/admin") return route.path === value;
   return route.path === value || route.path.startsWith(`${value}/`);
 }
 
