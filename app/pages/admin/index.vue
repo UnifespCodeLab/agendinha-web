@@ -19,9 +19,10 @@
           text="Desconectar"
           prepend-icon="mdi-exit-to-app"
           to="/login"
+          :loading="loader.isLoading"
           @click="logUserOut"
         />
-        <p class="text-primary text-center cursor-pointer" @click="requestDelete">
+        <p class="text-primary text-center cursor-pointer" v-if="!loader.isLoading" @click="requestDelete">
           Excluir Conta
         </p>
       </section>
@@ -38,9 +39,11 @@
 <script setup lang="ts">
 import { useAuthStore } from "~/stores/auth";
 import { useDisplay } from "vuetify";
+import { useLoaderStore } from "~/stores/loader";
 
 const { mdAndUp } = useDisplay();
 const auth = useAuthStore();
+const loader = useLoaderStore();
 const { user } = storeToRefs(auth);
 const showDelete = ref(false);
 

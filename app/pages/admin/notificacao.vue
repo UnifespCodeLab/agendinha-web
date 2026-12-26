@@ -85,7 +85,7 @@
           <v-btn
             class="submit-btn"
             color="primary"
-            :loading="salvando"
+            :loading="loader.isLoading"
             type="submit"
           >
             Cadastrar notificação
@@ -99,16 +99,16 @@
 <script setup lang="ts">
 import type NotificationRegister from "~/types/notificationRegister";
 import { useDisplay } from "vuetify";
+import { useLoaderStore } from "~/stores/loader";
 
 definePageMeta({ namepage: "Gerenciar Notificações", showHeader: true, requiresRole: "ROLE_ADMIN" });
 
 const { mdAndUp } = useDisplay();
 const { $api, $toast } = useNuxtApp();
-const toast = $toast as any;
 const tokenCookie = useCookie<string | null>("token");
 
 const formRef = ref<any>(null);
-const salvando = ref(false);
+const loader = useLoaderStore();
 
 const pacientesEncontrados = ref<any[]>([]);
 const buscandoPacientes = ref(false);
@@ -139,7 +139,7 @@ const salvarNotificacao = async () => {
   const { valid } = await formRef.value.validate();
   if (!valid) return;
 
-  salvando.value = true;
+  loader.startLoading();
   try {
     const payload: NotificationRegister = {
       id_usuario: form.value.paciente
@@ -158,16 +158,16 @@ const salvarNotificacao = async () => {
     });
 
     if (res.status === 200 || res.status === 201) {
-      toast.success("Notificação criada com sucesso.");
+      $toast.success("Notificação criada com sucesso.");
       resetForm();
     } else {
-      toast.error("Erro ao criar a notificação.");
+      $toast.error("Erro ao criar a notificação.");
     }
   } catch (e) {
     console.error(e);
-    toast.error("Erro ao criar a notificação.");
+    $toast.error("Erro ao criar a notificação.");
   } finally {
-    salvando.value = false;
+    loader.endLoading();
   }
 };
 

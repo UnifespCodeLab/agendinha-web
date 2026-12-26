@@ -11,6 +11,6 @@ export const useLoaderStore = defineStore("loader", {
     },
     endLoading() {
       this.isLoading = false;
-    },
+    }
   },
 });

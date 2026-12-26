@@ -1,18 +1,18 @@
 <template>
-  <v-main :class="{'position-fixed' : !mdAndUp }" class="ma-4">
+  <v-main :class="{'position-fixed left-0 right-0' : !mdAndUp }" class="ma-4">
     <v-tabs 
       v-model="tab" 
       :grow="!mdAndUp"
       :align-tabs="mdAndUp ? 'start' : undefined"
       color="primary">
-      <v-tab class="w-1/3" value="novo" color="black">
+      <v-tab value="novo" color="black">
         <p class="font-weight-bold">Novo Agendamento</p>
       </v-tab>
-      <v-tab class="w-1/3" value="calendario" color="black">
+      <v-tab value="calendario" color="black">
         <p class="font-weight-bold">Calendário</p>
       </v-tab>
     </v-tabs>
-    <v-tabs-window v-model="tab" class="mt-4 h-full">
+    <v-tabs-window v-model="tab" class="mt-4 h-full w-full">
       <!-- NOVO AGENDAMENTO -->
       <v-tabs-window-item value="novo">
         <v-form
@@ -114,7 +114,7 @@
             <v-btn
               class="submit-btn"
               color="primary"
-              :loading="salvando"
+              :loading="loader.isLoading"
               type="submit"
             >
               {{ editingAppointmentId ? "Salvar edição" : "Confirmar agendamento" }}
@@ -124,7 +124,7 @@
       </v-tabs-window-item>
       <!-- CALENDÁRIO -->
       <v-tabs-window-item value="calendario">
-        <div class="mx-auto" style="max-width: 1000px">
+        <div class="mx-auto">
           <section class="calendar pt-4">
             <ClientOnly>
               <component
@@ -177,14 +177,14 @@
               </component>
             </ClientOnly>
           </section>
-          <div v-if="dayExams.length > 0" class="mt-4">
+          <div v-if="dayAppointments.length > 0" class="mt-4">
             <p class="mb-4 font-weight-bold">
               Compromissos marcados nesse dia
             </p>
             <section class="scroll">
               <AppointmentCardGenerator
-                :appointments="dayExams"
-                @request-details="(exam: Appointment) => requestDetails(exam)"
+                :appointments="dayAppointments"
+                @request-details="(appointment: Appointment) => requestDetails(appointment)"
               />
             </section>
           </div>
@@ -194,26 +194,25 @@
         </div>
       </v-tabs-window-item>
     </v-tabs-window>
-    <div v-if="showExamDetails && selectedExam">
+    <div v-if="showAppointmentDetails && selectedAppointment">
       <AppointmentCard
-        :id_agendamento="selectedExam.id_agendamento"
-        :titulo="selectedExam.titulo"
-        :descricao="selectedExam.descricao"
-        :medico="selectedExam.medico"
-        :data="selectedExam.data"
-        :local="selectedExam.local"
-        :id_paciente="(selectedExam as any).id_paciente"
-        :nome_paciente="selectedExam.nome_paciente"
-        :lembrete_enviado="selectedExam.lembrete_enviado"
-        :show="showExamDetails"
+        :id_agendamento="selectedAppointment.id_agendamento"
+        :titulo="selectedAppointment.titulo"
+        :descricao="selectedAppointment.descricao"
+        :medico="selectedAppointment.medico"
+        :data="selectedAppointment.data"
+        :local="selectedAppointment.local"
+        :id_paciente="(selectedAppointment as any).id_paciente"
+        :nome_paciente="selectedAppointment.nome_paciente"
+        :lembrete_enviado="selectedAppointment.lembrete_enviado"
+        :show="showAppointmentDetails"
         :modo_google="false"
         :modo_admin="true"
-        @close="showExamDetails = false"
+        @close="showAppointmentDetails = false"
         @delete="openDeleteDialog"
         @edit="handleEditAppointment"
       />
     </div>
-    <!-- Delete Confirmation Dialog -->
     <v-dialog v-model="showDeleteDialog" max-width="400">
       <v-card class="rounded-xl pa-2">
         <v-card-title
@@ -231,6 +230,7 @@
             variant="tonal"
             class="flex-grow-1 rounded-lg font-weight-bold"
             height="44"
+            :loading="loader.isLoading"
             @click="showDeleteDialog = false"
           >
             Cancelar
@@ -240,6 +240,7 @@
             variant="flat"
             class="flex-grow-1 rounded-lg font-weight-bold"
             height="44"
+            :loading="loader.isLoading"
             @click="confirmDeleteAppointment"
           >
             Apagar
@@ -260,6 +261,7 @@ import {
   formatDatetimeLocal,
 } from "~/utils/date";
 import { useDisplay } from "vuetify";
+import { useLoaderStore } from "~/stores/loader";
 
 const { mdAndUp } = useDisplay();
 
@@ -273,8 +275,6 @@ const loader = useLoaderStore();
 // States
 const formRef = ref<any>(null);
 const editingAppointmentId = ref<number | null>(null);
-
-const salvando = ref(false);
 const pacientesEncontrados = ref<any[]>([]);
 const buscandoPacientes = ref(false);
 const pesquisaPaciente = ref("");
@@ -290,8 +290,8 @@ const form = ref({
 });
 
 const tab = ref("novo");
-const allExams = ref<(Appointment & { parsedDate?: Date })[]>([]);
-const dayExams = ref<Appointment[]>([]);
+const allAppointments = ref<(Appointment & { parsedDate?: Date })[]>([]);
+const dayAppointments = ref<Appointment[]>([]);
 const attributes = ref<CalendarAttributes[]>([
   {
     key: "today",
@@ -303,14 +303,14 @@ const attributes = ref<CalendarAttributes[]>([
   },
 ]);
 const selectedDate = ref(new Date());
-const showExamDetails = ref(false);
-const selectedExam = ref<Appointment | null>(null);
+const showAppointmentDetails = ref(false);
+const selectedAppointment = ref<Appointment | null>(null);
 
 const showDeleteDialog = ref(false);
 const appointmentToDelete = ref<number | null>(null);
 
 // Methods
-const fetchExams = async () => {
+const fetchAppointments = async () => {
   let data = [];
   try {
     const res: any = await $api("/agendamentos", {
@@ -324,9 +324,9 @@ const fetchExams = async () => {
     console.error(e);
   }
 
-  allExams.value = data.map((exam: Appointment) => ({
-    ...exam,
-    parsedDate: parseDateFromAPI(exam.data),
+  allAppointments.value = data.map((appointment: Appointment) => ({
+    ...appointment,
+    parsedDate: parseDateFromAPI(appointment.data),
   }));
 
   const newAttributes: CalendarAttributes[] = [
@@ -340,30 +340,29 @@ const fetchExams = async () => {
     },
   ];
 
-  allExams.value.forEach((exam) =>
+  allAppointments.value.forEach((appointment) =>
     newAttributes.push({
-      key: String(exam.id_agendamento),
+      key: String(appointment.id_agendamento),
       bar: {
         style: {
           backgroundColor: "#E32585",
         },
       },
       popover: {
-        label: `${exam.nome_paciente || "Paciente"} - ${exam.titulo}`,
+        label: `${appointment.nome_paciente || "Paciente"} - ${appointment.titulo}`,
       },
-      dates: exam.parsedDate!,
+      dates: appointment.parsedDate!,
     }),
   );
 
   attributes.value = newAttributes;
-  updateExamsByDay();
+  updateAppointmentsByDay();
 };
 
-const updateExamsByDay = () => {
-  // Usa a data pré-processada, melhorando a performance ao clicar nos dias
-  dayExams.value = allExams.value.filter(
-    (exam) =>
-      exam.parsedDate && compareDateOnly(exam.parsedDate, selectedDate.value),
+const updateAppointmentsByDay = () => {
+  dayAppointments.value = allAppointments.value.filter(
+    (appointment) =>
+      appointment.parsedDate && compareDateOnly(appointment.parsedDate, selectedDate.value),
   );
 };
 
@@ -375,14 +374,14 @@ const onDayClick = (selectedDay: any) => {
   } else if (typeof selectedDay === "string") {
     selectedDate.value = new Date(selectedDay);
   }
-  updateExamsByDay();
+  updateAppointmentsByDay();
 };
 
-const requestDetails = async (exam: Appointment) => {
-  showExamDetails.value = false;
+const requestDetails = async (appointment: Appointment) => {
+  showAppointmentDetails.value = false;
   await nextTick();
-  selectedExam.value = exam;
-  showExamDetails.value = true;
+  selectedAppointment.value = appointment;
+  showAppointmentDetails.value = true;
 };
 
 const openDeleteDialog = (id: number) => {
@@ -402,8 +401,8 @@ const confirmDeleteAppointment = async () => {
     });
     if (res.status === 200 || res.status === 204) {
       toast.success("Agendamento apagado com sucesso.");
-      showExamDetails.value = false;
-      fetchExams();
+      showAppointmentDetails.value = false;
+      fetchAppointments();
     } else {
       toast.error("Erro ao apagar agendamento.");
     }
@@ -417,30 +416,30 @@ const confirmDeleteAppointment = async () => {
 };
 
 const handleEditAppointment = (id: number) => {
-  const examToEdit = allExams.value.find((e) => e.id_agendamento === id);
-  if (!examToEdit) return;
+  const appointmentToEdit = allAppointments.value.find((e) => e.id_agendamento === id);
+  if (!appointmentToEdit) return;
 
   // Format date for datetime-local input (YYYY-MM-DDThh:mm)
   let formattedDate = "";
-  if (examToEdit.parsedDate) {
-    formattedDate = formatDatetimeLocal(examToEdit.parsedDate);
+  if (appointmentToEdit.parsedDate) {
+    formattedDate = formatDatetimeLocal(appointmentToEdit.parsedDate);
   }
 
   form.value = {
     paciente: {
-      id_usuario: (examToEdit as any).id_paciente,
-      nome: examToEdit.nome_paciente,
+      id_usuario: (appointmentToEdit as any).id_paciente,
+      nome: appointmentToEdit.nome_paciente,
     },
-    titulo: examToEdit.titulo,
-    descricao: examToEdit.descricao,
-    local: examToEdit.local,
-    medico: examToEdit.medico,
+    titulo: appointmentToEdit.titulo,
+    descricao: appointmentToEdit.descricao,
+    local: appointmentToEdit.local,
+    medico: appointmentToEdit.medico,
     data: formattedDate,
   };
 
-  pesquisaPaciente.value = examToEdit.nome_paciente || "";
+  pesquisaPaciente.value = appointmentToEdit.nome_paciente || "";
   editingAppointmentId.value = id;
-  showExamDetails.value = false;
+  showAppointmentDetails.value = false;
   tab.value = "novo";
 };
 
@@ -449,7 +448,6 @@ const salvarAgendamento = async () => {
   const { valid } = await formRef.value.validate();
   if (!valid) return;
 
-  salvando.value = true;
   try {
     const payload = {
       titulo: form.value.titulo.toUpperCase(),
@@ -494,14 +492,13 @@ const salvarAgendamento = async () => {
         formRef.value?.resetValidation();
       });
       editingAppointmentId.value = null; // Clear edit mode
-      fetchExams(); // Atualiza a lista de agendamentos após salvar
+      fetchAppointments();
     } else {
       toast.error("Erro ao salvar agendamento.");
     }
   } catch {
     toast.error("Erro ao salvar agendamento.");
   } finally {
-    salvando.value = false;
     loader.endLoading();
   }
 };
@@ -539,7 +536,7 @@ watch(pesquisaPaciente, (val: string) => {
 
 // Lifecycle
 onMounted(() => {
-  fetchExams();
+  fetchAppointments();
 });
 </script>
 

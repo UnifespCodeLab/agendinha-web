@@ -61,7 +61,14 @@
 </template>
 
 <script lang="ts" setup>
-const developers = ["Bruno de Abreu Correia", "Bruno Kenji Sato", "Caio Abe", "Henrique Rodrigues Ribeiro", "Guilherme Samuel dos Santos"];
+const developers = [
+  "Bruno de Abreu Correia", 
+  "Bruno Kenji Sato", 
+  "Caio Abe", 
+  "Enzo Cerávolo", 
+  "Guilherme Samuel dos Santos",
+  "Henrique Rodrigues Ribeiro", 
+];
 const coordinator = "Prof.ª Dr.ª Denise Stringhini";
 const institution = "ICT/UNIFESP · São José dos Campos";
 </script>
