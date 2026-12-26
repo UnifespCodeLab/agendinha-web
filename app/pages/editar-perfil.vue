@@ -1,22 +1,5 @@
 <template>
   <v-container class="position-fixed h-100">
-    <v-app-bar>
-      <template #prepend>
-        <v-app-bar-nav-icon>
-          <NuxtLink href="/perfil">
-            <v-icon
-              style="background-color: #d7f2ff"
-              class="pa-4 rounded-xl"
-              color="blue-dark"
-              icon="mdi-chevron-left"
-            />
-          </NuxtLink>
-        </v-app-bar-nav-icon>
-        <v-app-bar-title class="font-weight-bold ml-2"
-          >Alterar dados</v-app-bar-title
-        >
-      </template>
-    </v-app-bar>
     <v-main>
       <p class="text-h6 mb-2">Dados pessoais</p>
       <v-text-field
@@ -50,7 +33,7 @@ import { useLoaderStore } from "~/stores/loader";
 export default defineComponent({
   name: "UpdateProfile",
   setup() {
-    definePageMeta({ requiresRole: "ROLE_USER" });
+    definePageMeta({ namepage: "Alterar dados", backmode: true, requiresRole: "ROLE_USER" });
   },
   data() {
     return {

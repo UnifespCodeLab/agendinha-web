@@ -22,9 +22,14 @@
           :loading="loader.isLoading"
           @click="logUserOut"
         />
-        <p class="text-primary text-center cursor-pointer" v-if="!loader.isLoading" @click="requestDelete">
+        <p class="text-primary cursor-pointer" v-if="!loader.isLoading" @click="requestDelete">
           Excluir Conta
         </p>
+        <nuxt-link to="/creditos">
+          <p class="text-primary cursor-pointer" style="font-size: 12px;">
+            Créditos
+          </p>
+        </nuxt-link>
       </section>
     </v-container>
     <delete-account
@@ -84,6 +89,7 @@ function requestDelete(): void {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  text-align: center;
 }
 
 .menu-actions p {

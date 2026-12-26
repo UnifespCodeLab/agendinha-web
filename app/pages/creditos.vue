@@ -2,17 +2,6 @@
   <v-container
     class="d-flex flex-column align-center justify-center text-center h-100"
   >
-    <v-app-bar elevation="0" color="transparent">
-      <template #prepend>
-        <v-app-bar-nav-icon>
-          <img
-            src="/images/agendinha_logo.png"
-            alt="Logo Agendinha"
-            class="logo"
-          />
-        </v-app-bar-nav-icon>
-      </template>
-    </v-app-bar>
     <section class="credits d-flex flex-column align-center ga-6 w-100">
       <div class="credits__card w-100">
         <h2 class="credits__label mb-4">Desenvolvedores</h2>
@@ -53,14 +42,13 @@
         <v-img src="/images/codelab_logo.png" width="100"></v-img>
         <v-img src="/images/unifesp_logo.png" width="100"></v-img>
       </div>
-      <NuxtLink to="/login">
-        <v-btn class="content">Voltar</v-btn>
-      </NuxtLink>
     </section>
   </v-container>
 </template>
 
 <script lang="ts" setup>
+definePageMeta({ namepage: "Creditos", backmode: true });
+
 const developers = [
   "Bruno de Abreu Correia", 
   "Bruno Kenji Sato", 

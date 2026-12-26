@@ -6,6 +6,16 @@
     <ClientOnly>
       <v-app-bar flat border="b" v-if="$route.meta.namepage">
         <template #prepend>
+          <v-app-bar-nav-icon v-if="$route.meta.backmode">
+            <NuxtLink :href="previousPath as string">
+              <v-icon
+                style="background-color: #d7f2ff"
+                class="pa-4 rounded-xl"
+                color="blue-dark"
+                icon="mdi-chevron-left"
+              />
+            </NuxtLink>
+          </v-app-bar-nav-icon>
           <v-app-bar-title class="font-weight-bold ml-2">{{ $route.meta.namepage }}</v-app-bar-title>
         </template>
       </v-app-bar>
@@ -21,7 +31,9 @@
 import { useAuthStore } from "./stores/auth";
 
 const auth = useAuthStore();
+const router = useRouter();
 
+const previousPath = computed(() => router.options.history.state.back as string | null);
 useSeoMeta({
   title: "Agendinha",
 });
